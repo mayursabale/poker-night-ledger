@@ -688,6 +688,10 @@
     <div class="modal stack" style="max-width:400px;">
       <h3 id="confirm-title">Confirm</h3>
       <p id="confirm-message" class="text-sm muted" style="margin:0;"></p>
+      <label id="confirm-check-wrap" class="row text-xs fw-500 hidden" style="cursor:pointer;">
+        <input id="confirm-check-input" type="checkbox" style="width:16px;height:16px;accent-color:var(--primary);" />
+        <span id="confirm-check-label">Keep current players &amp; emails</span>
+      </label>
       <div class="row" style="justify-content:flex-end;">
         <button id="confirm-cancel-btn" type="button" class="btn">Cancel</button>
         <button id="confirm-ok-btn" type="button" class="btn btn-danger">Confirm</button>
@@ -818,11 +822,22 @@
         toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
-      function openConfirm(title, message, okLabel, onOk) {
+      function openConfirm(title, message, okLabel, onOk, checkOpts) {
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-message').textContent = message;
         document.getElementById('confirm-ok-btn').textContent = okLabel || 'Confirm';
-        confirmCb = onOk;
+        const wrap = document.getElementById('confirm-check-wrap');
+        const inp = document.getElementById('confirm-check-input');
+        const lbl = document.getElementById('confirm-check-label');
+        if (checkOpts && checkOpts.label) {
+          lbl.textContent = checkOpts.label;
+          inp.checked = Boolean(checkOpts.defaultChecked);
+          wrap.classList.remove('hidden');
+        } else {
+          inp.checked = false;
+          wrap.classList.add('hidden');
+        }
+        confirmCb = () => onOk(inp.checked);
         document.getElementById('confirm-modal').classList.remove('hidden');
       }
       function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); confirmCb = null; }
@@ -1732,6 +1747,7 @@
 
       // Player actions
       function rememberRegular(name, email) {
+        if (store.current && store.current.isExample) return;
         const clean = name.trim();
         if (!clean) return;
         const idx = store.regulars.findIndex((r) => (typeof r === 'string' ? r : r.name).toLowerCase() === clean.toLowerCase());
@@ -1941,6 +1957,7 @@
         const now = Date.now();
         store.current = {
           id: uid('game'), title: 'Friday Poker Night (Example)', date: todayISO(),
+          isExample: true,
           createdAtMs: now, expiresAtMs: now + RETENTION_MS,
           settings: { chipsPerSet: 1000, centsPerSet: 500, currency: '$' },
           players: [
@@ -1975,6 +1992,12 @@
         showToast('Loaded example night — check Cash Out & Settle!');
       }
 
+      function isExampleGame(g) {
+        if (!g) return false;
+        if (g.isExample) return true;
+        return g.players && g.players.length > 0 && g.players.every((p) => String(p.id || '').startsWith('ex_'));
+      }
+
       // Wire events
       document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderTabs(); if (activeTab === 'settle') renderSettleTab(computeGameLedger(store.current)); }));
       document.getElementById('game-title-input').addEventListener('input', (e) => { store.current.title = e.target.value; saveStore(); });
@@ -1984,17 +2007,30 @@
       document.getElementById('save-history-btn').addEventListener('click', saveNightToDb);
       document.getElementById('new-game-btn').addEventListener('click', () => {
         if (!canEdit()) return;
-        const doNew = () => {
-          const keep = store.current.players.map((p) => ({ name: p.name, email: p.email }));
+        const example = isExampleGame(store.current);
+        const doNew = (keepPlayers) => {
+          const keep = keepPlayers ? store.current.players.map((p) => ({ name: p.name, email: p.email })) : [];
           const s = Object.assign({}, store.current.settings);
           store.current = createEmptyGame(keep);
           store.current.settings = s;
           selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+          document.getElementById('food-split-checkboxes').dataset.userCleared = '';
           saveStore(); renderAll();
-          showToast('Started new monthly game');
+          showToast(keep.length ? 'Started new game with current players' : 'Started blank new game');
         };
-        if (store.current.buyins.length || store.current.expenses.length) openConfirm('Start New Game?', 'Keeps player list & emails. Save this night to History first if you want to keep it for 6 months.', 'Start New Game', doNew);
-        else doNew();
+        if (example) {
+          doNew(false);
+        } else if (store.current.players.length || store.current.buyins.length || store.current.expenses.length) {
+          openConfirm(
+            'Start New Game?',
+            'Save this night to History first if you want to keep it for 6 months.',
+            'Start New Game',
+            (keepChecked) => doNew(keepChecked),
+            { label: 'Keep current players & emails', defaultChecked: true }
+          );
+        } else {
+          doNew(false);
+        }
       });
 
       document.getElementById('add-player-form').addEventListener('submit', (e) => {
