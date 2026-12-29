@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Poker Night Ledger (Private)</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dfe5ec;
+      --border-soft: #e9eef3;
+      --text: #111827;
+      --muted: #5b6777;
+      --placeholder: #8a96a6;
+      --primary: #0f766e;
+      --primary-hover: #0d625b;
+      --primary-fg: #ffffff;
+      --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.10);
+      --success-border: rgba(21, 128, 61, 0.35);
+      --warning: #b45309;
+      --warning-bg: rgba(180, 83, 9, 0.10);
+      --warning-border: rgba(180, 83, 9, 0.35);
+      --error: #b91c1c;
+      --error-bg: rgba(185, 28, 28, 0.10);
+      --error-border: rgba(185, 28, 28, 0.35);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --backdrop: rgba(244, 246, 248, 0.92);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0c1116;
+        --surface: #141b22;
+        --surface-2: #1a232d;
+        --border: #2a3644;
+        --border-soft: #222d39;
+        --text: #eef2f6;
+        --muted: #98a6b6;
+        --placeholder: #6b7a8c;
+        --primary: #14b8a6;
+        --primary-hover: #2dd4bf;
+        --primary-fg: #07201e;
+        --success: #4ade80;
+        --success-bg: rgba(74, 222, 128, 0.12);
+        --success-border: rgba(74, 222, 128, 0.38);
+        --warning: #fbbf24;
+        --warning-bg: rgba(251, 191, 36, 0.12);
+        --warning-border: rgba(251, 191, 36, 0.38);
+        --error: #f87171;
+        --error-bg: rgba(248, 113, 113, 0.12);
+        --error-border: rgba(248, 113, 113, 0.38);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+        --backdrop: rgba(12, 17, 22, 0.92);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1116;
+      --surface: #141b22;
+      --surface-2: #1a232d;
+      --border: #2a3644;
+      --border-soft: #222d39;
+      --text: #eef2f6;
+      --muted: #98a6b6;
+      --placeholder: #6b7a8c;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-fg: #07201e;
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.12);
+      --success-border: rgba(74, 222, 128, 0.38);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.12);
+      --warning-border: rgba(251, 191, 36, 0.38);
+      --error: #f87171;
+      --error-bg: rgba(248, 113, 113, 0.12);
+      --error-border: rgba(248, 113, 113, 0.38);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+      --backdrop: rgba(12, 17, 22, 0.92);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .container { max-width: 1024px; margin: 0 auto; padding: 14px 12px 48px; }
+    @media (min-width: 640px) { .container { padding: 22px 24px 56px; } }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .min-w-0 { min-width: 0; }
+    .muted { color: var(--muted); }
+    .c-success { color: var(--success); }
+    .c-warning { color: var(--warning); }
+    .c-error { color: var(--error); }
+    .c-primary { color: var(--primary); }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+    @media (min-width: 640px) { .card { padding: 20px; } }
+    .subcard { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px; }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .header-top { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 720px) { .header-top { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+    .logo { width: 42px; height: 42px; border-radius: 12px; background: var(--primary); color: var(--primary-fg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .title-input { background: transparent; border: none; border-bottom: 1px solid transparent; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; padding: 2px 0; min-width: 140px; max-width: 100%; }
+    .title-input:hover:not(:disabled) { border-bottom-color: var(--border); }
+    .title-input:focus { border-bottom-color: var(--primary); outline: none; }
+
+    h2 { margin: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; }
+    h3 { margin: 0; font-size: 15px; font-weight: 650; }
+    .desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .fw-500 { font-weight: 500; }
+    .fw-600 { font-weight: 600; }
+    .fw-700 { font-weight: 700; }
+
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .pill-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .pill-warning { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning); }
+    .pill-error { background: var(--error-bg); border-color: var(--error-border); color: var(--error); }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; display: inline-block; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600; transition: border-color 0.15s, background 0.15s, opacity 0.15s; white-space: nowrap; }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger { background: var(--error); border-color: var(--error); color: #fff; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 5px 8px; }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 10px 16px; font-size: 13.5px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .input, .select, .textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13.5px; }
+    .input::placeholder, .textarea::placeholder { color: var(--placeholder); }
+    .input-wrap { position: relative; }
+    .input-suffix { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; font-weight: 500; }
+    .pr-suffix { padding-right: 68px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+    .tabs-wrap { position: sticky; top: 0; z-index: 20; background: var(--backdrop); backdrop-filter: blur(8px); padding: 6px 0; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 5px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 1; min-width: fit-content; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); transition: background 0.15s, color 0.15s; }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .seg button { padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .seg button.active { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+    .grid-players { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-players { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 860px) { .grid-players { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .grid-form { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .grid-form { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+    .span-2 { grid-column: span 1; }
+    .span-3 { grid-column: span 1; }
+    .span-4 { grid-column: span 1; }
+    .span-5 { grid-column: span 1; }
+    .span-6 { grid-column: span 1; }
+    @media (min-width: 640px) {
+      .span-2 { grid-column: span 2; }
+      .span-3 { grid-column: span 3; }
+      .span-4 { grid-column: span 4; }
+      .span-5 { grid-column: span 5; }
+      .span-6 { grid-column: span 6; }
+    }
+
+    .banner { border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); padding: 11px 14px; font-size: 12.5px; }
+    .banner-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .banner-warning { background: var(--warning-bg); border-color: var(--warning-border); color: var(--text); }
+    .banner-info { border-color: var(--border); background: var(--surface-2); color: var(--muted); }
+
+    .empty { border: 1px dashed var(--border); border-radius: 12px; background: var(--surface-2); padding: 22px 16px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+    .chip-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 500; }
+    .chip-toggle.on { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+
+    .transfer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 11px; padding: 10px 13px; cursor: pointer; }
+    .transfer-row.paid { background: var(--success-bg); border-color: var(--success-border); opacity: 0.85; }
+    .transfer-row.paid .t-label { text-decoration: line-through; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 6px; white-space: nowrap; }
+    td { border-bottom: 1px solid var(--border-soft); padding: 9px 6px; white-space: nowrap; }
+    th.r, td.r { text-align: right; }
+
+    .desktop-only { display: none; }
+    .mobile-only { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) { .desktop-only { display: block; } .mobile-only { display: none; } }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    .modal-wide { max-width: 560px; }
+
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 80; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); max-width: 92vw; text-align: center; }
+
+    pre.preview { white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; margin: 0; max-height: 260px; overflow-y: auto; }
+
+    .gate-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .gate-card { max-width: 420px; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <!-- Private Room Code Gate -->
+  <div id="room-gate" class="gate-wrap hidden">
+    <div class="card gate-card stack">
+      <div class="row">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+        <div>
+          <h2 id="gate-title">Private Poker Group</h2>
+          <p class="desc">Unlisted &amp; not searchable on Google.</p>
+        </div>
+      </div>
+      <p class="text-sm muted" id="gate-hint" style="margin:0;">Enter the private room code shared by your host, or open the invite link from your group chat.</p>
+      <form id="room-gate-form" class="stack" style="gap:10px;">
+        <div class="field">
+          <label for="room-code-input">Private Room Code</label>
+          <input id="room-code-input" class="input" type="text" autocomplete="off" placeholder="e.g. maple-aces-8k3p9x2m" />
+        </div>
+        <div id="room-gate-error" class="text-xs c-error fw-500 hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg">Open Group Ledger</button>
+      </form>
+      <button type="button" id="generate-room-btn" class="btn btn-sm">Generate New Random Room Code (Host)</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="container stack">
+
+    <!-- Status / Mode Notice -->
+    <div id="mode-banner" class="banner banner-info between">
+      <div class="row-wrap" style="gap:6px;">
+        <span id="mode-pill" class="pill"><span class="dot"></span>Local Mode</span>
+        <span id="mode-desc" class="text-xs">Not connected to Firebase yet — changes stay in this browser.</span>
+      </div>
+      <div class="row-wrap" style="gap:6px;">
+        <button id="toggle-readonly-preview" type="button" class="btn btn-sm hidden">Preview Viewer Mode</button>
+        <button id="auth-btn" type="button" class="btn btn-sm btn-primary hidden">Sign in as Admin</button>
+        <button id="copy-room-link-btn" type="button" class="btn btn-sm">Copy Private Link</button>
+        <button id="theme-toggle-btn" type="button" class="btn btn-sm" title="Switch light/dark theme">Theme</button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div class="row min-w-0" style="align-items:flex-start; gap:12px;">
+          <div class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+          </div>
+          <div class="min-w-0" style="flex:1;">
+            <div class="row-wrap" style="gap:8px;">
+              <input id="game-title-input" class="title-input" type="text" aria-label="Game title" placeholder="Monthly Poker Night" />
+              <button id="open-settings-btn" type="button" class="pill tabular" title="Edit chip set size, price, and currency">
+                <span class="dot c-primary"></span>
+                <span id="rate-pill-text">1,000 chips = $5.00</span>
+              </button>
+            </div>
+            <div class="row-wrap text-xs muted" style="margin-top:4px; gap:12px;">
+              <label class="row" style="gap:5px;">Date: <input id="game-date-input" type="date" style="background:transparent;border:none;color:var(--muted);font-size:12px;cursor:pointer;" /></label>
+              <span id="retention-pill">Kept 6 months (180 days)</span>
+              <span id="sync-indicator"><span class="dot c-success"></span> Saved</span>
+            </div>
+          </div>
+        </div>
+        <div class="row-wrap">
+          <button id="demo-btn" type="button" class="btn admin-only">Load Example</button>
+          <button id="save-history-btn" type="button" class="btn admin-only">Save Night</button>
+          <button id="new-game-btn" type="button" class="btn btn-primary admin-only">New Game</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="subcard">
+          <div class="text-xs muted">Players</div>
+          <div id="kpi-players" class="kpi-val tabular">0</div>
+        </div>
+        <div class="subcard">
+          <div class="text-xs muted">Bank Chips Out</div>
+          <div id="kpi-chips" class="kpi-val tabular">0</div>
+          <div id="kpi-chips-value" class="text-xs muted tabular">$0.00 pot</div>
+        </div>
+        <div class="subcard">
+          <div class="text-xs muted">Food &amp; Drinks</div>
+          <div id="kpi-food" class="kpi-val tabular">$0.00</div>
+          <div id="kpi-food-count" class="text-xs muted tabular">0 items</div>
+        </div>
+        <div class="subcard">
+          <div class="text-xs muted">Table Status</div>
+          <div id="kpi-status" class="text-sm fw-700" style="margin-top:4px;">Add players</div>
+          <div id="kpi-status-sub" class="text-xs muted tabular">—</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs-wrap" aria-label="Ledger tabs">
+      <div class="tabs">
+        <button data-tab="table" type="button" class="tab-btn active">Table &amp; Chips</button>
+        <button data-tab="food" type="button" class="tab-btn">Food &amp; Drinks</button>
+        <button data-tab="settle" type="button" class="tab-btn">Cash Out &amp; Settle</button>
+        <button data-tab="history" type="button" class="tab-btn">History (6 mo)</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: TABLE & CHIPS -->
+    <section id="panel-table" class="stack">
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2>Players</h2>
+            <p class="desc">Add names and optional email IDs (used for one-tap emailing/resending results).</p>
+          </div>
+          <span id="player-count-badge" class="pill tabular">0 players</span>
+        </div>
+
+        <form id="add-player-form" class="grid-form admin-only">
+          <div class="span-5"><input id="new-player-name" class="input" type="text" maxlength="28" placeholder="Player name (e.g. Alex)" /></div>
+          <div class="span-5"><input id="new-player-email" class="input" type="email" maxlength="80" placeholder="Email ID (optional, for results)" /></div>
+          <div class="span-2"><button type="submit" class="btn btn-primary" style="width:100%; height:100%;">Add Player</button></div>
+        </form>
+
+        <div id="regulars-row" class="row-wrap admin-only hidden">
+          <span class="text-xs muted">Regulars:</span>
+          <div id="regulars-list" class="row-wrap" style="gap:6px;"></div>
+        </div>
+
+        <div id="players-empty" class="empty stack" style="align-items:center;">
+          <div>No players added yet.</div>
+          <button id="empty-demo-btn" type="button" class="btn admin-only">Load Example Night (5 players, loans &amp; pizza)</button>
+        </div>
+        <div id="players-grid" class="grid-players"></div>
+      </div>
+
+      <div id="chip-entry-card" class="card stack admin-only">
+        <div class="between">
+          <div>
+            <h2>Record Chips</h2>
+            <p class="desc">Purchase a set from the bank or record chips lent between two players.</p>
+          </div>
+          <div class="seg">
+            <button id="mode-buyin-btn" type="button" class="active">Buy from Bank</button>
+            <button id="mode-loan-btn" type="button">Lend (Player → Player)</button>
+          </div>
+        </div>
+        <div id="tx-mode-helper" class="banner banner-info text-xs"></div>
+        <form id="chip-tx-form" class="stack" style="gap:10px;">
+          <div class="grid-form">
+            <div id="tx-from-wrap" class="field span-4">
+              <label id="tx-from-label" for="tx-from-select">Player</label>
+              <select id="tx-from-select" class="select"></select>
+            </div>
+            <div id="tx-to-wrap" class="field span-3 hidden">
+              <label for="tx-to-select">To Borrower</label>
+              <select id="tx-to-select" class="select"></select>
+            </div>
+            <div id="tx-chips-wrap" class="field span-4">
+              <label for="tx-chips-input">Chips</label>
+              <div class="input-wrap">
+                <input id="tx-chips-input" class="input tabular pr-suffix" type="number" min="1" step="1" inputmode="numeric" />
+                <span id="tx-value-preview" class="input-suffix tabular">$5.00</span>
+              </div>
+            </div>
+            <div id="tx-note-wrap" class="field span-4">
+              <label for="tx-note-input">Note (optional)</label>
+              <input id="tx-note-input" class="input" type="text" maxlength="40" placeholder="e.g. Rebuy #2" />
+            </div>
+          </div>
+          <div class="between">
+            <div id="chip-presets" class="row-wrap" style="gap:6px;"></div>
+            <button id="tx-submit-btn" type="submit" class="btn btn-primary">Add Buy-in</button>
+          </div>
+          <div id="tx-error" class="text-xs c-error fw-500 hidden"></div>
+        </form>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <h2>Chip Activity Log</h2>
+          <div class="row" style="gap:6px;">
+            <button data-log-filter="all" type="button" class="btn btn-sm log-filter-btn">All</button>
+            <button data-log-filter="buyin" type="button" class="btn btn-sm log-filter-btn">Buy-ins</button>
+            <button data-log-filter="loan" type="button" class="btn btn-sm log-filter-btn">Loans</button>
+          </div>
+        </div>
+        <div id="tx-log-list" class="stack" style="gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FOOD & DRINKS -->
+    <section id="panel-food" class="stack hidden">
+      <div class="card stack admin-only">
+        <div>
+          <h2>Add Food &amp; Drinks Expense</h2>
+          <p class="desc">Split evenly across everyone or only those who joined in.</p>
+        </div>
+        <form id="food-form" class="stack" style="gap:10px;">
+          <div class="grid-form">
+            <div class="field span-5">
+              <label for="food-title-input">Item / Description</label>
+              <input id="food-title-input" class="input" type="text" maxlength="50" placeholder="e.g. Pizza &amp; Drinks" />
+            </div>
+            <div class="field span-3">
+              <label for="food-amount-input">Amount (<span class="currency-sym">$</span>)</label>
+              <input id="food-amount-input" class="input tabular" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" />
+            </div>
+            <div class="field span-4">
+              <label for="food-payer-select">Paid By</label>
+              <select id="food-payer-select" class="select"></select>
+            </div>
+          </div>
+          <div class="between text-xs">
+            <span class="muted fw-500">Split between</span>
+            <div class="row" style="gap:6px;">
+              <button id="food-split-all" type="button" class="c-primary fw-600">Select all</button>
+              <span class="muted">|</span>
+              <button id="food-split-none" type="button" class="muted">Clear</button>
+            </div>
+          </div>
+          <div id="food-split-checkboxes" class="row-wrap" style="gap:6px;"></div>
+          <div class="between">
+            <span id="food-per-person-preview" class="text-xs muted tabular">Select players to split with</span>
+            <button type="submit" class="btn btn-primary">Add Expense</button>
+          </div>
+          <div id="food-error" class="text-xs c-error fw-500 hidden"></div>
+        </form>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <h2>Expenses This Night</h2>
+          <span id="food-total-pill" class="pill tabular">$0.00 total</span>
+        </div>
+        <div id="food-list" class="stack" style="gap:8px;"></div>
+      </div>
+
+      <div id="food-summary-card" class="card stack">
+        <h2>Food &amp; Drinks Balance by Player</h2>
+        <div id="food-player-summary" class="grid-players"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CASH OUT & SETTLE -->
+    <section id="panel-settle" class="stack hidden">
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2>End-of-Night Chip Count</h2>
+            <p class="desc">Enter final chip counts. Leave blank if still counting, or tap Bust (0).</p>
+          </div>
+          <div class="row-wrap admin-only" style="gap:6px;">
+            <button id="fill-zeros-btn" type="button" class="btn btn-sm">Set blank to 0</button>
+            <button id="clear-counts-btn" type="button" class="btn btn-sm">Clear counts</button>
+          </div>
+        </div>
+        <div id="cashout-list" class="stack" style="gap:8px;"></div>
+        <div id="reconciliation-banner" class="banner"></div>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2>Who Pays Whom</h2>
+            <p class="desc">Automatically minimized to the fewest possible transfers.</p>
+          </div>
+          <div class="seg">
+            <button id="settle-mode-combined" type="button" class="active">Combined</button>
+            <button id="settle-mode-separate" type="button">Poker &amp; Food Separate</button>
+          </div>
+        </div>
+        <div id="transfers-container" class="stack" style="gap:10px;"></div>
+
+        <!-- Email & Share Actions -->
+        <div class="row-wrap" style="padding-top:12px; border-top:1px solid var(--border-soft);">
+          <button id="email-results-btn" type="button" class="btn btn-primary btn-lg">Send / Resend Results to Email</button>
+          <button id="copy-summary-btn" type="button" class="btn btn-lg">Copy for Group Chat</button>
+          <button id="toggle-preview-btn" type="button" class="btn">Preview Text</button>
+        </div>
+        <div id="current-email-log" class="text-xs muted"></div>
+        <pre id="summary-text-preview" class="preview hidden"></pre>
+      </div>
+
+      <div id="chart-card" class="card stack">
+        <div class="between">
+          <div>
+            <h2>Net Results Snapshot</h2>
+            <p class="desc">Positive = receives money · Negative = pays out</p>
+          </div>
+          <div class="row text-xs muted" style="gap:12px;">
+            <span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--success);display:inline-block;"></span>Net Win</span>
+            <span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--error);display:inline-block;"></span>Net Loss</span>
+          </div>
+        </div>
+        <div id="net-chart-container" style="overflow-x:auto;"></div>
+      </div>
+
+      <div class="card stack">
+        <h2>Detailed Breakdown</h2>
+        <div class="desktop-only table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th class="r">Bank Buy-in</th>
+                <th class="r">End Chips</th>
+                <th class="r">Poker P/L</th>
+                <th class="r">Loans Net</th>
+                <th class="r">Food Net</th>
+                <th class="r">Final Net</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown-tbody"></tbody>
+          </table>
+        </div>
+        <div id="breakdown-cards" class="mobile-only"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY -->
+    <section id="panel-history" class="stack hidden">
+      <div class="banner banner-info between text-xs">
+        <span><strong>6-Month Retention Policy:</strong> Saved nights are automatically removed from the database <strong>180 days</strong> after saving. Use <em>Export Backup</em> to archive anything permanently.</span>
+        <span id="purged-notice" class="c-warning fw-600"></span>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <div>
+            <h2>6-Month Group Leaderboard</h2>
+            <p class="desc">Aggregated across all active (non-expired) saved nights.</p>
+          </div>
+          <span id="history-games-pill" class="pill tabular">0 saved nights</span>
+        </div>
+        <div id="leaderboard-container"></div>
+      </div>
+
+      <div class="card stack">
+        <div class="between">
+          <h2>Saved Nights</h2>
+          <div class="row-wrap" style="gap:6px;">
+            <button id="export-json-btn" type="button" class="btn btn-sm">Export Backup</button>
+            <label class="btn btn-sm admin-only" style="cursor:pointer;">
+              Import Backup
+              <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div id="history-list" class="stack" style="gap:10px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Email Results / Resend Modal -->
+  <div id="email-modal" class="modal-bg hidden">
+    <div class="modal modal-wide stack">
+      <div class="between">
+        <div>
+          <h3 id="email-modal-title">Send Results to Email</h3>
+          <p class="desc" id="email-modal-subtitle">Enter email ID(s) to send or resend this night's full settlement.</p>
+        </div>
+        <button id="close-email-btn" type="button" class="btn-ghost" aria-label="Close">✕</button>
+      </div>
+
+      <div id="email-provider-badge" class="banner banner-info text-xs"></div>
+
+      <div class="field">
+        <div class="between">
+          <label for="email-recipients-input">Recipient Email ID(s) (comma-separated)</label>
+          <button id="email-select-all-btn" type="button" class="text-xs c-primary fw-600 hidden">Add all saved player emails</button>
+        </div>
+        <input id="email-recipients-input" class="input" type="text" placeholder="alex@gmail.com, sam@outlook.com" autocomplete="email" />
+      </div>
+
+      <div id="email-player-chips" class="row-wrap" style="gap:6px;"></div>
+
+      <div class="field">
+        <label for="email-subject-input">Email Subject</label>
+        <input id="email-subject-input" class="input" type="text" maxlength="140" />
+      </div>
+
+      <div id="email-passcode-wrap" class="field hidden">
+        <label for="email-passcode-input">Admin Mailer Passcode (remembered only on this device)</label>
+        <input id="email-passcode-input" class="input" type="password" placeholder="Passcode set in Google Apps Script" />
+      </div>
+
+      <div id="email-status-msg" class="text-xs fw-500 hidden"></div>
+
+      <details class="subcard">
+        <summary class="text-xs fw-600 muted" style="cursor:pointer;">Preview email content</summary>
+        <pre id="email-body-preview" class="preview" style="margin-top:8px;"></pre>
+      </details>
+
+      <div id="email-log-history" class="text-xs muted"></div>
+
+      <div class="between" style="padding-top:4px;">
+        <button id="email-mailto-btn" type="button" class="btn">Open in Mail App</button>
+        <div class="row" style="gap:8px;">
+          <button id="cancel-email-btn" type="button" class="btn">Cancel</button>
+          <button id="email-send-btn" type="button" class="btn btn-primary">Send Results</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-bg hidden">
+    <div class="modal stack">
+      <div class="between">
+        <h3>Chip Set &amp; Currency Settings</h3>
+        <button id="close-settings-btn" type="button" class="btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <div class="grid-form" style="grid-template-columns:1fr 1fr;">
+        <div class="field">
+          <label for="setting-chips-per-set">Chips per Set</label>
+          <input id="setting-chips-per-set" class="input tabular" type="number" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="setting-dollars-per-set">Price per Set</label>
+          <input id="setting-dollars-per-set" class="input tabular" type="number" min="0.01" step="0.01" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="setting-currency">Currency Symbol</label>
+        <select id="setting-currency" class="select">
+          <option value="$">$ (CAD / USD / AUD)</option>
+          <option value="£">£ (GBP)</option>
+          <option value="€">€ (EUR)</option>
+          <option value="₹">₹ (INR)</option>
+          <option value="¥">¥ (JPY / CNY)</option>
+        </select>
+      </div>
+      <div id="settings-rate-preview" class="subcard text-xs muted tabular"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="cancel-settings-btn" type="button" class="btn">Cancel</button>
+        <button id="save-settings-btn" type="button" class="btn btn-primary">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Player Email Modal -->
+  <div id="player-email-modal" class="modal-bg hidden">
+    <div class="modal stack">
+      <div class="between">
+        <h3 id="pe-modal-title">Player Email</h3>
+        <button id="close-pe-btn" type="button" class="btn-ghost">✕</button>
+      </div>
+      <div class="field">
+        <label for="pe-email-input">Email ID for sending/resending results</label>
+        <input id="pe-email-input" class="input" type="email" placeholder="name@gmail.com" />
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="cancel-pe-btn" type="button" class="btn">Cancel</button>
+        <button id="save-pe-btn" type="button" class="btn btn-primary">Save Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-bg hidden">
+    <div class="modal stack" style="max-width:400px;">
+      <h3 id="confirm-title">Confirm</h3>
+      <p id="confirm-message" class="text-sm muted" style="margin:0;"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="confirm-cancel-btn" type="button" class="btn">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const CFG = Object.assign({
+        appName: 'Poker Night Ledger',
+        retentionDays: 180,
+        requireRoomCode: true,
+        defaultRoomHint: 'Enter the private room code shared by your host.',
+        adminEmails: [],
+        firebase: {},
+        emailProvider: 'mailto',
+        appsScriptUrl: '',
+        appsScriptRequiresPasscode: true,
+        emailjs: {},
+      }, window.POKER_CONFIG || {});
+
+      const RETENTION_MS = Math.max(1, Number(CFG.retentionDays) || 180) * 24 * 60 * 60 * 1000;
+      const STORAGE_PREFIX = 'poker_online_v1_';
+      const PASSCODE_KEY = 'poker_mailer_passcode';
+      const THEME_KEY = 'poker_theme_pref';
+
+      const FIREBASE_ENABLED = Boolean(CFG.firebase && CFG.firebase.apiKey && CFG.firebase.projectId);
+
+      // Helper functions
+      const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      const todayISO = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      const defaultTitle = () => `${new Date().toLocaleString('en-US', { month: 'long' })} Poker Night`;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const isValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim());
+      const parseEmailList = (str) => {
+        const seen = new Set();
+        return String(str || '').split(/[\s,;]+/).map((s) => s.trim()).filter((s) => {
+          if (!s || !isValidEmail(s)) return false;
+          const k = s.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+      };
+      const daysUntil = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / (24 * 60 * 60 * 1000)));
+      const formatExpiryDate = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const formatChips = (n) => Math.round(n || 0).toLocaleString('en-US');
+      const randomRoomCode = () => {
+        const words = ['aces', 'spade', 'river', 'flush', 'felt', 'chip', 'club', 'royal', 'deal', 'pot'];
+        const w = words[Math.floor(Math.random() * words.length)];
+        const arr = new Uint8Array(8);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        const hex = Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+        return `${w}-${hex}`;
+      };
+
+      function createEmptyGame(keepPlayers = []) {
+        const now = Date.now();
+        return {
+          id: uid('game'),
+          title: defaultTitle(),
+          date: todayISO(),
+          createdAtMs: now,
+          expiresAtMs: now + RETENTION_MS,
+          settings: { chipsPerSet: 1000, centsPerSet: 500, currency: '$' },
+          players: keepPlayers.map((p) => ({ id: uid('p'), name: p.name, email: p.email || '' })),
+          buyins: [],
+          loans: [],
+          expenses: [],
+          finalChips: {},
+          paidTransfers: {},
+          emailLogs: [],
+          settleMode: 'combined',
+          distributeDiff: false,
+        };
+      }
+
+      // Runtime state
+      let roomId = new URLSearchParams(window.location.search).get('room') || '';
+      let store = { current: createEmptyGame(), history: [], regulars: [] };
+      let activeTab = 'table';
+      let txMode = 'buyin';
+      let logFilter = 'all';
+      let selectedSplitIds = new Set();
+      let previewReadOnly = false;
+      let currentUser = null;
+      let isAdminUser = !FIREBASE_ENABLED;
+      let fb = null; // { db, auth, mod }
+      let unsubRoom = null;
+      let unsubHistory = null;
+      let saveTimer = null;
+      let toastTimer = null;
+      let confirmCb = null;
+      let emailTargetGame = null;
+      let emailTargetIsHistory = false;
+      let editingPlayerId = null;
+      let purgedCountNotice = 0;
+
+      function canEdit() {
+        return isAdminUser && !previewReadOnly;
+      }
+
+      // Theme handling
+      function applyTheme(pref) {
+        if (pref === 'light' || pref === 'dark') document.documentElement.setAttribute('data-theme', pref);
+        else document.documentElement.removeAttribute('data-theme');
+      }
+      applyTheme(localStorage.getItem(THEME_KEY));
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+      });
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function openConfirm(title, message, okLabel, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-ok-btn').textContent = okLabel || 'Confirm';
+        confirmCb = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+      function closeConfirm() { document.getElementById('confirm-modal').classList.add('hidden'); confirmCb = null; }
+
+      // Money & Ledger math (integer cents)
+      function formatMoney(cents, currency) {
+        const cur = currency ?? store.current.settings.currency ?? '$';
+        const val = Math.round(cents || 0);
+        const s = (Math.abs(val) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return val < 0 ? `-${cur}${s}` : `${cur}${s}`;
+      }
+      function formatSignedMoney(cents, currency) {
+        const val = Math.round(cents || 0);
+        if (val > 0) return '+' + formatMoney(val, currency);
+        if (val < 0) return formatMoney(val, currency);
+        return formatMoney(0, currency);
+      }
+      function chipsToCents(chips, settings) {
+        const s = settings || store.current.settings;
+        return Math.round((Number(chips || 0) * Math.max(1, Number(s.centsPerSet) || 500)) / Math.max(1, Number(s.chipsPerSet) || 1000));
+      }
+      function playerName(game, id) {
+        const p = (game.players || []).find((x) => x.id === id);
+        return p ? p.name : 'Unknown';
+      }
+      function splitExpenseShares(ex) {
+        const ids = (ex.splitBetween || []).filter(Boolean);
+        const map = {};
+        if (!ids.length) return map;
+        const total = Math.round(ex.amountCents || 0);
+        const base = Math.floor(total / ids.length);
+        const rem = total - base * ids.length;
+        ids.forEach((id, i) => { map[id] = base + (i < rem ? 1 : 0); });
+        return map;
+      }
+
+      function computeGameLedger(game) {
+        const stats = {};
+        (game.players || []).forEach((p) => {
+          stats[p.id] = {
+            id: p.id, name: p.name, email: p.email || '',
+            buyinChips: 0, buyinCents: 0, loanLentChips: 0, loanBorrowedChips: 0,
+            loanNetChips: 0, loanNetCents: 0,
+            hasEndCount: game.finalChips && game.finalChips[p.id] !== undefined && game.finalChips[p.id] !== '' && game.finalChips[p.id] !== null,
+            endChips: 0, endCents: 0, pokerNetCents: 0, pokerPlusLoanCents: 0,
+            foodPaidCents: 0, foodShareCents: 0, foodNetCents: 0,
+            diffAdjustCents: 0, pokerPlusLoanAdjustedCents: 0, finalNetCents: 0,
+          };
+        });
+        let totalBuyinChips = 0;
+        (game.buyins || []).forEach((b) => { if (stats[b.playerId]) { const c = Math.round(b.chips || 0); stats[b.playerId].buyinChips += c; totalBuyinChips += c; } });
+        let totalLoanChips = 0;
+        (game.loans || []).forEach((l) => { if (stats[l.fromId] && stats[l.toId]) { const c = Math.round(l.chips || 0); stats[l.fromId].loanLentChips += c; stats[l.toId].loanBorrowedChips += c; totalLoanChips += c; } });
+        let totalFoodCents = 0;
+        (game.expenses || []).forEach((ex) => {
+          const a = Math.round(ex.amountCents || 0);
+          totalFoodCents += a;
+          if (stats[ex.paidById]) stats[ex.paidById].foodPaidCents += a;
+          Object.entries(splitExpenseShares(ex)).forEach(([pid, share]) => { if (stats[pid]) stats[pid].foodShareCents += share; });
+        });
+        let totalCountedChips = 0, countedPlayers = 0;
+        (game.players || []).forEach((p) => {
+          const s = stats[p.id];
+          s.buyinCents = chipsToCents(s.buyinChips, game.settings);
+          s.loanNetChips = s.loanLentChips - s.loanBorrowedChips;
+          s.loanNetCents = chipsToCents(s.loanNetChips, game.settings);
+          s.foodNetCents = s.foodPaidCents - s.foodShareCents;
+          if (s.hasEndCount) {
+            s.endChips = Math.max(0, Math.round(Number(game.finalChips[p.id]) || 0));
+            s.endCents = chipsToCents(s.endChips, game.settings);
+            totalCountedChips += s.endChips;
+            countedPlayers++;
+          }
+          s.pokerNetCents = s.endCents - s.buyinCents;
+          s.pokerPlusLoanCents = s.pokerNetCents + s.loanNetCents;
+        });
+        const totalBuyinCents = chipsToCents(totalBuyinChips, game.settings);
+        const totalCountedCents = chipsToCents(totalCountedChips, game.settings);
+        const allCounted = game.players.length > 0 && countedPlayers === game.players.length;
+        const rawSumCents = game.players.reduce((a, p) => a + stats[p.id].pokerPlusLoanCents + stats[p.id].foodNetCents, 0);
+        if (game.distributeDiff && allCounted && rawSumCents !== 0 && game.players.length > 0) {
+          const needed = -rawSumCents, sign = needed < 0 ? -1 : 1, abs = Math.abs(needed);
+          const base = Math.floor(abs / game.players.length), rem = abs - base * game.players.length;
+          game.players.forEach((p, i) => { stats[p.id].diffAdjustCents = sign * (base + (i < rem ? 1 : 0)); });
+        }
+        game.players.forEach((p) => {
+          const s = stats[p.id];
+          s.pokerPlusLoanAdjustedCents = s.pokerPlusLoanCents + s.diffAdjustCents;
+          s.finalNetCents = s.pokerPlusLoanAdjustedCents + s.foodNetCents;
+        });
+        return {
+          stats, list: game.players.map((p) => stats[p.id]),
+          totalBuyinChips, totalBuyinCents, totalLoanChips, totalCountedChips, totalCountedCents, totalFoodCents,
+          chipDiff: totalCountedChips - totalBuyinChips, chipDiffCents: totalCountedCents - totalBuyinCents,
+          countedPlayers, allCounted, rawSumCents,
+        };
+      }
+
+      function computeTransfers(entries, scope) {
+        const debtors = [], creditors = [];
+        entries.forEach(({ id, name, cents }) => {
+          const v = Math.round(cents || 0);
+          if (v < 0) debtors.push({ id, name, amount: -v });
+          else if (v > 0) creditors.push({ id, name, amount: v });
+        });
+        const transfers = [];
+        let guard = 0;
+        while (debtors.length && creditors.length && guard++ < 500) {
+          debtors.sort((a, b) => b.amount - a.amount);
+          creditors.sort((a, b) => b.amount - a.amount);
+          const d = debtors[0], c = creditors[0], amt = Math.min(d.amount, c.amount);
+          if (amt > 0) transfers.push({ key: `${scope}:${d.id}->${c.id}:${amt}`, fromName: d.name, toName: c.name, amountCents: amt });
+          d.amount -= amt; c.amount -= amt;
+          if (d.amount <= 0) debtors.shift();
+          if (c.amount <= 0) creditors.shift();
+        }
+        return { transfers, residual: creditors.reduce((a, c) => a + c.amount, 0) - debtors.reduce((a, d) => a + d.amount, 0) };
+      }
+
+      // Build plain text & HTML email summaries
+      function buildSummaryText(game) {
+        const l = computeGameLedger(game);
+        const cur = game.settings.currency;
+        const lines = [];
+        lines.push(`♠️ ${game.title} (${game.date})`);
+        lines.push(`Chips: ${formatChips(game.settings.chipsPerSet)} = ${formatMoney(game.settings.centsPerSet, cur)} · Pot: ${formatMoney(l.totalBuyinCents, cur)}${l.totalFoodCents > 0 ? ` · Food: ${formatMoney(l.totalFoodCents, cur)}` : ''}`);
+        if (l.allCounted && l.chipDiff !== 0) {
+          lines.push(`⚠️ Chip difference: ${l.chipDiff > 0 ? '+' : ''}${formatChips(l.chipDiff)} (${formatSignedMoney(l.chipDiffCents, cur)})${game.distributeDiff ? ' [split evenly]' : ''}`);
+        }
+        lines.push('');
+        lines.push('Player Net Results:');
+        l.list.slice().sort((a, b) => b.finalNetCents - a.finalNetCents).forEach((p) => {
+          lines.push(`• ${p.name}: ${formatSignedMoney(p.finalNetCents, cur)} (Poker ${formatSignedMoney(p.pokerNetCents, cur)}${p.loanNetCents !== 0 ? `, Loans ${formatSignedMoney(p.loanNetCents, cur)}` : ''}${p.foodNetCents !== 0 ? `, Food ${formatSignedMoney(p.foodNetCents, cur)}` : ''})`);
+        });
+        lines.push('');
+        if (game.settleMode === 'combined') {
+          const r = computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.finalNetCents })), 'combined');
+          lines.push('Who Pays Whom:');
+          if (!r.transfers.length) lines.push('Everyone is even!');
+          r.transfers.forEach((t) => lines.push(`→ ${t.fromName} pays ${t.toName}: ${formatMoney(t.amountCents, cur)}${game.paidTransfers && game.paidTransfers[t.key] ? ' [PAID]' : ''}`));
+        } else {
+          const pr = computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.pokerPlusLoanAdjustedCents })), 'poker');
+          const fr = computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.foodNetCents })), 'food');
+          lines.push('Poker & Chip Loans Transfers:');
+          if (!pr.transfers.length) lines.push('Even!');
+          pr.transfers.forEach((t) => lines.push(`→ ${t.fromName} pays ${t.toName}: ${formatMoney(t.amountCents, cur)}${game.paidTransfers && game.paidTransfers[t.key] ? ' [PAID]' : ''}`));
+          lines.push('');
+          lines.push('Food & Drinks Transfers:');
+          if (!fr.transfers.length) lines.push('Even!');
+          fr.transfers.forEach((t) => lines.push(`→ ${t.fromName} pays ${t.toName}: ${formatMoney(t.amountCents, cur)}${game.paidTransfers && game.paidTransfers[t.key] ? ' [PAID]' : ''}`));
+        }
+        if ((game.expenses || []).length > 0) {
+          lines.push('');
+          lines.push('Food & Drinks Breakdown:');
+          game.expenses.forEach((ex) => {
+            lines.push(`• ${ex.title}: ${formatMoney(ex.amountCents, cur)} (paid by ${playerName(game, ex.paidById)}, split ${ex.splitBetween.length})`);
+          });
+        }
+        lines.push('');
+        lines.push(`Note: Online DB copy auto-expires on ${formatExpiryDate(game.expiresAtMs || (Date.now() + RETENTION_MS))} (6-month retention).`);
+        return lines.join('\n');
+      }
+
+      function buildSummaryHtml(game) {
+        const l = computeGameLedger(game);
+        const cur = game.settings.currency;
+        const colorFor = (v) => v > 0 ? '#15803d' : v < 0 ? '#b91c1c' : '#64748b';
+        const rows = l.list.slice().sort((a, b) => b.finalNetCents - a.finalNetCents).map((p) => `
+          <tr>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;">${esc(p.name)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.pokerNetCents)};">${esc(formatSignedMoney(p.pokerNetCents, cur))}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.loanNetCents)};">${esc(formatSignedMoney(p.loanNetCents, cur))}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.foodNetCents)};">${esc(formatSignedMoney(p.foodNetCents, cur))}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:${colorFor(p.finalNetCents)};">${esc(formatSignedMoney(p.finalNetCents, cur))}</td>
+          </tr>`).join('');
+
+        const transferSection = (label, res) => {
+          const items = res.transfers.length
+            ? res.transfers.map((t) => `<li style="margin:6px 0;"><strong>${esc(t.fromName)}</strong> pays <strong>${esc(t.toName)}</strong>: <strong style="color:#0f766e;">${esc(formatMoney(t.amountCents, cur))}</strong>${game.paidTransfers && game.paidTransfers[t.key] ? ' <span style="color:#15803d;">[PAID]</span>' : ''}</li>`).join('')
+            : '<li style="color:#64748b;">Everyone is even!</li>';
+          return `<h3 style="margin:18px 0 8px;font-size:14px;color:#0f172a;">${esc(label)}</h3><ul style="padding-left:18px;margin:0;font-size:14px;">${items}</ul>`;
+        };
+        const tHtml = game.settleMode === 'combined'
+          ? transferSection('Who Pays Whom', computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.finalNetCents })), 'combined'))
+          : transferSection('Poker & Chip Loans', computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.pokerPlusLoanAdjustedCents })), 'poker')) +
+            transferSection('Food & Drinks', computeTransfers(l.list.map((p) => ({ id: p.id, name: p.name, cents: p.foodNetCents })), 'food'));
+
+        return `
+          <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;background:#f8fafc;padding:20px;border-radius:12px;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">
+              <h2 style="margin:0 0 4px;font-size:20px;">♠️ ${esc(game.title)}</h2>
+              <p style="margin:0 0 14px;color:#64748b;font-size:13px;">${esc(game.date)} · ${formatChips(game.settings.chipsPerSet)} chips = ${esc(formatMoney(game.settings.centsPerSet, cur))} · Pot: ${esc(formatMoney(l.totalBuyinCents, cur))}${l.totalFoodCents > 0 ? ` · Food: ${esc(formatMoney(l.totalFoodCents, cur))}` : ''}</p>
+              ${tHtml}
+              <h3 style="margin:20px 0 8px;font-size:14px;color:#0f172a;">Player Breakdown</h3>
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="background:#f1f5f9;">
+                    <th style="text-align:left;padding:8px 10px;">Player</th>
+                    <th style="text-align:right;padding:8px 10px;">Poker</th>
+                    <th style="text-align:right;padding:8px 10px;">Loans</th>
+                    <th style="text-align:right;padding:8px 10px;">Food</th>
+                    <th style="text-align:right;padding:8px 10px;">Final</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+              <p style="margin:18px 0 0;font-size:11.5px;color:#94a3b8;">Saved online copy auto-deletes on ${esc(formatExpiryDate(game.expiresAtMs || (Date.now() + RETENTION_MS)))} (6-month retention). Keep this email for your permanent record.</p>
+            </div>
+          </div>`;
+      }
+
+      // Persistence (Local OR Firebase Firestore)
+      function localKey() { return STORAGE_PREFIX + (roomId || 'default'); }
+
+      function normalizeGame(g) {
+        const now = Date.now();
+        return Object.assign(createEmptyGame(), g || {}, {
+          settings: Object.assign({ chipsPerSet: 1000, centsPerSet: 500, currency: '$' }, (g && g.settings) || {}),
+          players: Array.isArray(g && g.players) ? g.players : [],
+          buyins: Array.isArray(g && g.buyins) ? g.buyins : [],
+          loans: Array.isArray(g && g.loans) ? g.loans : [],
+          expenses: Array.isArray(g && g.expenses) ? g.expenses : [],
+          finalChips: (g && g.finalChips) || {},
+          paidTransfers: (g && g.paidTransfers) || {},
+          emailLogs: Array.isArray(g && g.emailLogs) ? g.emailLogs : [],
+          createdAtMs: (g && g.createdAtMs) || now,
+          expiresAtMs: (g && g.expiresAtMs) || (now + RETENTION_MS),
+        });
+      }
+
+      function pruneLocalExpired() {
+        const now = Date.now();
+        const before = store.history.length;
+        store.history = store.history.filter((h) => !h.expiresAtMs || h.expiresAtMs > now);
+        const removed = before - store.history.length;
+        if (removed > 0) purgedCountNotice += removed;
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(localKey());
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          store.current = normalizeGame(p.current);
+          store.history = Array.isArray(p.history) ? p.history.map(normalizeGame) : [];
+          store.regulars = Array.isArray(p.regulars) ? p.regulars : [];
+          pruneLocalExpired();
+        } catch {}
+      }
+
+      function setSyncText(label, cls = 'c-success') {
+        document.getElementById('sync-indicator').innerHTML = `<span class="dot ${cls}"></span> ${esc(label)}`;
+      }
+
+      function saveStore(immediate = false) {
+        if (!canEdit()) return;
+        pruneLocalExpired();
+        try { localStorage.setItem(localKey(), JSON.stringify(store)); } catch {}
+        if (!FIREBASE_ENABLED || !fb) {
+          setSyncText('Saved locally ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+          return;
+        }
+        setSyncText('Syncing...', 'c-warning');
+        if (saveTimer) clearTimeout(saveTimer);
+        const doPush = async () => {
+          try {
+            const ref = fb.mod.doc(fb.db, 'rooms', roomId);
+            await fb.mod.setDoc(ref, {
+              current: store.current,
+              regulars: store.regulars,
+              updatedAtMs: Date.now(),
+              updatedBy: currentUser ? currentUser.email : '',
+            }, { merge: true });
+            setSyncText('Synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+          } catch (e) {
+            setSyncText('Sync failed', 'c-error');
+            showToast('Could not save online: ' + (e.message || 'Check admin access'));
+          }
+        };
+        if (immediate) doPush();
+        else saveTimer = setTimeout(doPush, 350);
+      }
+
+      async function saveNightToDb() {
+        if (!canEdit()) return showToast('Sign in as Admin to save nights');
+        const g = store.current;
+        if (!g.players.length) return showToast('Add players first');
+        const now = Date.now();
+        g.createdAtMs = g.createdAtMs || now;
+        g.expiresAtMs = now + RETENTION_MS; // 6 months from save
+        const clone = JSON.parse(JSON.stringify(g));
+        const idx = store.history.findIndex((h) => h.id === clone.id);
+        if (idx >= 0) store.history[idx] = clone;
+        else store.history.unshift(clone);
+
+        if (FIREBASE_ENABLED && fb) {
+          try {
+            await fb.mod.setDoc(fb.mod.doc(fb.db, 'rooms', roomId, 'history', clone.id), clone);
+            showToast(`Saved! Auto-deletes on ${formatExpiryDate(clone.expiresAtMs)}`);
+          } catch (e) {
+            showToast('Save failed: ' + (e.message || 'Permission denied'));
+          }
+        } else {
+          saveStore(true);
+          showToast(`Saved! Auto-deletes on ${formatExpiryDate(clone.expiresAtMs)}`);
+        }
+        renderAll();
+      }
+
+      async function deleteHistoryNight(gameId) {
+        if (!canEdit()) return;
+        store.history = store.history.filter((h) => h.id !== gameId);
+        if (FIREBASE_ENABLED && fb) {
+          try {
+            await fb.mod.deleteDoc(fb.mod.doc(fb.db, 'rooms', roomId, 'history', gameId));
+            showToast('Deleted from database');
+          } catch (e) { showToast('Delete failed: ' + e.message); }
+        } else {
+          saveStore(true);
+          showToast('Deleted from History');
+        }
+        renderAll();
+      }
+
+      async function persistGameEmailLog(game, isHistory) {
+        if (!canEdit()) return;
+        if (isHistory) {
+          const idx = store.history.findIndex((h) => h.id === game.id);
+          if (idx >= 0) store.history[idx] = game;
+          if (FIREBASE_ENABLED && fb) {
+            await fb.mod.setDoc(fb.mod.doc(fb.db, 'rooms', roomId, 'history', game.id), game);
+          } else {
+            saveStore(true);
+          }
+        } else {
+          store.current = game;
+          saveStore(true);
+        }
+      }
+
+      // Firebase initialization (lazy modular SDK)
+      async function initFirebase() {
+        if (!FIREBASE_ENABLED) {
+          updateModeBanner();
+          return;
+        }
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+          ]);
+          const app = appMod.initializeApp(CFG.firebase);
+          const auth = authMod.getAuth(app);
+          const db = fsMod.getFirestore(app);
+          fb = { db, auth, mod: Object.assign({}, authMod, fsMod) };
+
+          const adminSet = new Set((CFG.adminEmails || []).map((e) => e.trim().toLowerCase()));
+          fb.mod.onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            isAdminUser = Boolean(user && user.email && user.emailVerified && (adminSet.size === 0 || adminSet.has(user.email.toLowerCase())));
+            if (isAdminUser) previewReadOnly = false;
+            updateModeBanner();
+            renderAll();
+            if (isAdminUser && roomId) purgeExpiredCloudDocs();
+          });
+
+          subscribeRoom();
+        } catch (e) {
+          console.error('Firebase init failed:', e);
+          showToast('Cloud connection failed — running local mode');
+          updateModeBanner();
+        }
+      }
+
+      function subscribeRoom() {
+        if (!fb || !roomId) return;
+        if (unsubRoom) unsubRoom();
+        if (unsubHistory) unsubHistory();
+        setSyncText('Connecting...', 'c-warning');
+        const roomRef = fb.mod.doc(fb.db, 'rooms', roomId);
+        unsubRoom = fb.mod.onSnapshot(roomRef, (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.current) store.current = normalizeGame(d.current);
+            if (Array.isArray(d.regulars)) store.regulars = d.regulars;
+            selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+          }
+          setSyncText('Live');
+          renderAll();
+        }, (err) => {
+          setSyncText('Offline', 'c-error');
+          console.warn('Room listener error:', err);
+        });
+
+        const histQ = fb.mod.query(fb.mod.collection(fb.db, 'rooms', roomId, 'history'), fb.mod.limit(50));
+        unsubHistory = fb.mod.onSnapshot(histQ, (qs) => {
+          const now = Date.now();
+          const active = [];
+          qs.forEach((d) => {
+            const g = normalizeGame(d.data());
+            if (!g.expiresAtMs || g.expiresAtMs > now) active.push(g);
+            else purgedCountNotice++;
+          });
+          active.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          store.history = active;
+          renderHistoryTab();
+          if (isAdminUser) purgeExpiredCloudDocs();
+        });
+      }
+
+      async function purgeExpiredCloudDocs() {
+        if (!fb || !isAdminUser || !roomId) return;
+        try {
+          const qs = await fb.mod.getDocs(fb.mod.collection(fb.db, 'rooms', roomId, 'history'));
+          const now = Date.now();
+          const expired = [];
+          qs.forEach((d) => {
+            const data = d.data();
+            if (data.expiresAtMs && data.expiresAtMs <= now) expired.push(d.ref);
+          });
+          for (const ref of expired) await fb.mod.deleteDoc(ref);
+          if (expired.length) {
+            purgedCountNotice += expired.length;
+            showToast(`Cleaned up ${expired.length} expired night(s) (>6 months)`);
+          }
+        } catch {}
+      }
+
+      function updateModeBanner() {
+        const pill = document.getElementById('mode-pill');
+        const desc = document.getElementById('mode-desc');
+        const authBtn = document.getElementById('auth-btn');
+        const previewBtn = document.getElementById('toggle-readonly-preview');
+
+        if (!FIREBASE_ENABLED) {
+          pill.className = 'pill ' + (previewReadOnly ? 'pill-warning' : '');
+          pill.innerHTML = `<span class="dot"></span>${previewReadOnly ? 'Viewer Preview (Read-Only)' : 'Local Mode'}`;
+          desc.textContent = previewReadOnly
+            ? 'Previewing how friends see the app with edit controls locked.'
+            : 'Add Firebase details in config.js for live online sync & Admin Google login.';
+          authBtn.classList.add('hidden');
+          previewBtn.classList.remove('hidden');
+          previewBtn.textContent = previewReadOnly ? 'Back to Admin Mode' : 'Preview Viewer Mode';
+        } else {
+          previewBtn.classList.add('hidden');
+          authBtn.classList.remove('hidden');
+          if (isAdminUser) {
+            pill.className = 'pill pill-success';
+            pill.innerHTML = `<span class="dot"></span>Admin (${esc(currentUser.email)})`;
+            desc.textContent = 'You can edit scores, save nights, and email results. Friends see live read-only updates.';
+            authBtn.textContent = 'Sign out';
+            authBtn.className = 'btn btn-sm';
+          } else if (currentUser) {
+            pill.className = 'pill pill-warning';
+            pill.innerHTML = `<span class="dot"></span>Read-Only Viewer`;
+            desc.textContent = `Signed in as ${currentUser.email} (not an admin email).`;
+            authBtn.textContent = 'Sign out';
+            authBtn.className = 'btn btn-sm';
+          } else {
+            pill.className = 'pill';
+            pill.innerHTML = `<span class="dot"></span>Read-Only View`;
+            desc.textContent = 'Live scoreboard for group members. Only the host can edit scores.';
+            authBtn.textContent = 'Sign in as Admin';
+            authBtn.className = 'btn btn-sm btn-primary';
+          }
+        }
+      }
+
+      // Renderers
+      function applyAccessVisibility() {
+        const editable = canEdit();
+        document.querySelectorAll('.admin-only').forEach((el) => {
+          el.classList.toggle('hidden', !editable);
+        });
+        document.getElementById('game-title-input').disabled = !editable;
+        document.getElementById('game-date-input').disabled = !editable;
+        document.getElementById('open-settings-btn').disabled = !editable;
+      }
+
+      function renderHeaderAndKPIs(ledger) {
+        const g = store.current;
+        const ti = document.getElementById('game-title-input');
+        if (document.activeElement !== ti) ti.value = g.title;
+        const di = document.getElementById('game-date-input');
+        if (document.activeElement !== di) di.value = g.date;
+        document.getElementById('rate-pill-text').textContent = `${formatChips(g.settings.chipsPerSet)} chips = ${formatMoney(g.settings.centsPerSet)}`;
+        document.querySelectorAll('.currency-sym').forEach((e) => { e.textContent = g.settings.currency; });
+        document.getElementById('kpi-players').textContent = g.players.length;
+        document.getElementById('kpi-chips').textContent = formatChips(ledger.totalBuyinChips);
+        document.getElementById('kpi-chips-value').textContent = `${formatMoney(ledger.totalBuyinCents)} pot`;
+        document.getElementById('kpi-food').textContent = formatMoney(ledger.totalFoodCents);
+        document.getElementById('kpi-food-count').textContent = `${g.expenses.length} item${g.expenses.length === 1 ? '' : 's'}`;
+        const dLeft = daysUntil(g.expiresAtMs || (Date.now() + RETENTION_MS));
+        document.getElementById('retention-pill').textContent = `Kept 6 mo (${dLeft}d left)`;
+
+        const st = document.getElementById('kpi-status'), sub = document.getElementById('kpi-status-sub');
+        if (!g.players.length) { st.className = 'text-sm fw-700 muted'; st.textContent = 'Add players'; sub.textContent = 'Ready to begin'; }
+        else if (!ledger.allCounted) { st.className = 'text-sm fw-700 c-primary'; st.textContent = ledger.countedPlayers ? 'Counting chips' : 'In progress'; sub.textContent = `${ledger.countedPlayers}/${g.players.length} counted`; }
+        else if (ledger.chipDiff === 0) { st.className = 'text-sm fw-700 c-success'; st.textContent = 'Balanced'; sub.textContent = `${formatChips(ledger.totalBuyinChips)} chips OK`; }
+        else { st.className = 'text-sm fw-700 c-warning'; st.textContent = ledger.chipDiff < 0 ? 'Chips missing' : 'Extra chips'; sub.textContent = `${formatChips(Math.abs(ledger.chipDiff))} (${formatMoney(Math.abs(ledger.chipDiffCents))})`; }
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+        ['table', 'food', 'settle', 'history'].forEach((n) => document.getElementById(`panel-${n}`).classList.toggle('hidden', n !== activeTab));
+      }
+
+      function renderTableTab(ledger) {
+        const g = store.current, editable = canEdit();
+        document.getElementById('player-count-badge').textContent = `${g.players.length} player${g.players.length === 1 ? '' : 's'}`;
+
+        const activeNames = new Set(g.players.map((p) => p.name.toLowerCase()));
+        const availReg = store.regulars.filter((r) => !activeNames.has((typeof r === 'string' ? r : r.name).toLowerCase()));
+        const regRow = document.getElementById('regulars-row');
+        if (editable && availReg.length) {
+          regRow.classList.remove('hidden');
+          document.getElementById('regulars-list').innerHTML = availReg.map((r) => {
+            const name = typeof r === 'string' ? r : r.name;
+            const email = typeof r === 'string' ? '' : (r.email || '');
+            return `<button type="button" class="pill" data-reg-name="${esc(name)}" data-reg-email="${esc(email)}">+ ${esc(name)}</button>`;
+          }).join('');
+          regRow.querySelectorAll('[data-reg-name]').forEach((b) => b.addEventListener('click', () => addPlayer(b.dataset.regName, b.dataset.regEmail)));
+        } else regRow.classList.add('hidden');
+
+        const empty = document.getElementById('players-empty'), grid = document.getElementById('players-grid');
+        if (!g.players.length) { empty.classList.remove('hidden'); grid.innerHTML = ''; }
+        else {
+          empty.classList.add('hidden');
+          grid.innerHTML = ledger.list.map((p) => `
+            <div class="subcard stack" style="gap:8px;">
+              <div class="between" style="align-items:flex-start;flex-wrap:nowrap;">
+                <div class="min-w-0">
+                  <div class="fw-600 text-sm truncate">${esc(p.name)}</div>
+                  <div class="text-xs muted tabular">Bank: ${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})</div>
+                  <div class="text-xs muted truncate">${p.email ? esc(p.email) : 'No email saved'}</div>
+                </div>
+                ${editable ? `<button type="button" class="btn-ghost text-xs" data-remove-player="${esc(p.id)}" title="Remove">✕</button>` : ''}
+              </div>
+              <div class="between" style="padding-top:8px;border-top:1px solid var(--border-soft);">
+                <span class="text-xs tabular ${p.loanNetChips > 0 ? 'c-success' : p.loanNetChips < 0 ? 'c-warning' : 'muted'}">
+                  ${p.loanNetChips > 0 ? `Lent +${formatChips(p.loanNetChips)}` : p.loanNetChips < 0 ? `Owed ${formatChips(p.loanNetChips)}` : 'No loans'}
+                </span>
+                ${editable ? `
+                  <div class="row" style="gap:4px;">
+                    <button type="button" class="btn btn-sm" data-edit-email="${esc(p.id)}" title="Edit email">Email</button>
+                    <button type="button" class="btn btn-sm tabular" data-quick-buyin="${esc(p.id)}">+${formatChips(g.settings.chipsPerSet)}</button>
+                  </div>` : ''}
+              </div>
+            </div>`).join('');
+          grid.querySelectorAll('[data-remove-player]').forEach((b) => b.addEventListener('click', () => removePlayer(b.dataset.removePlayer)));
+          grid.querySelectorAll('[data-quick-buyin]').forEach((b) => b.addEventListener('click', () => quickBuyin(b.dataset.quickBuyin)));
+          grid.querySelectorAll('[data-edit-email]').forEach((b) => b.addEventListener('click', () => openPlayerEmailModal(b.dataset.editEmail)));
+        }
+
+        // Chip entry form
+        document.getElementById('mode-buyin-btn').classList.toggle('active', txMode === 'buyin');
+        document.getElementById('mode-loan-btn').classList.toggle('active', txMode === 'loan');
+        document.getElementById('tx-mode-helper').textContent = txMode === 'buyin'
+          ? 'Bank Buy-in: adds new chips to the table from the box. The player owes the pot their buy-in value at cash-out.'
+          : 'Chip Loan (Player → Player): lender hands chips from their own stack to borrower. Total table chips stay unchanged, and borrower owes lender directly.';
+        document.getElementById('tx-from-label').textContent = txMode === 'buyin' ? 'Player' : 'Lender (gives chips)';
+        document.getElementById('tx-from-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
+        document.getElementById('tx-to-wrap').className = txMode === 'buyin' ? 'field span-3 hidden' : 'field span-3';
+        document.getElementById('tx-chips-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
+        document.getElementById('tx-note-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
+        document.getElementById('tx-submit-btn').textContent = txMode === 'buyin' ? 'Add Buy-in' : 'Record Loan';
+
+        const fs = document.getElementById('tx-from-select'), ts = document.getElementById('tx-to-select');
+        const pf = fs.value, pt = ts.value;
+        const opts = g.players.length ? g.players.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') : '<option value="">Add players first</option>';
+        fs.innerHTML = opts; ts.innerHTML = opts;
+        if (g.players.some((p) => p.id === pf)) fs.value = pf;
+        if (g.players.some((p) => p.id === pt)) ts.value = pt; else if (g.players.length > 1) ts.value = g.players[1].id;
+        const ci = document.getElementById('tx-chips-input');
+        if (!ci.value) ci.value = g.settings.chipsPerSet;
+        updateTxValuePreview();
+
+        const set = g.settings.chipsPerSet, half = Math.max(1, Math.round(set / 2));
+        document.getElementById('chip-presets').innerHTML = [
+          { label: `${formatChips(half)} (${formatMoney(chipsToCents(half))})`, chips: half },
+          { label: `1 set · ${formatChips(set)} (${formatMoney(chipsToCents(set))})`, chips: set },
+          { label: `2 sets · ${formatChips(set * 2)} (${formatMoney(chipsToCents(set * 2))})`, chips: set * 2 },
+        ].map((pr) => `<button type="button" class="btn btn-sm tabular" data-preset="${pr.chips}">${pr.label}</button>`).join('');
+        document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { ci.value = b.dataset.preset; updateTxValuePreview(); }));
+
+        document.querySelectorAll('.log-filter-btn').forEach((b) => {
+          b.className = 'btn btn-sm log-filter-btn ' + (b.dataset.logFilter === logFilter ? 'btn-primary' : '');
+        });
+
+        const combined = [];
+        if (logFilter !== 'loan') g.buyins.forEach((b) => combined.push({ type: 'buyin', item: b }));
+        if (logFilter !== 'buyin') g.loans.forEach((l) => combined.push({ type: 'loan', item: l }));
+        combined.sort((a, b) => (b.item.ts || 0) - (a.item.ts || 0));
+        const logEl = document.getElementById('tx-log-list');
+        if (!combined.length) logEl.innerHTML = '<div class="empty">No chip transactions recorded yet.</div>';
+        else {
+          logEl.innerHTML = combined.map(({ type, item }) => {
+            const tm = item.ts ? new Date(item.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+            const who = type === 'buyin'
+              ? `${esc(playerName(g, item.playerId))} <span class="muted">bought from bank</span>`
+              : `${esc(playerName(g, item.fromId))} <span class="muted">lent to</span> ${esc(playerName(g, item.toId))}`;
+            return `
+              <div class="subcard between" style="flex-wrap:nowrap;">
+                <div class="row min-w-0">
+                  <span class="pill ${type === 'loan' ? 'pill-warning' : ''}">${type === 'buyin' ? 'Buy-in' : 'Loan'}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm fw-500 truncate">${who}</div>
+                    <div class="text-xs muted truncate">${item.note ? esc(item.note) + ' · ' : ''}${tm}</div>
+                  </div>
+                </div>
+                <div class="row" style="flex-shrink:0;">
+                  <div style="text-align:right;" class="tabular">
+                    <div class="text-sm fw-600">${formatChips(item.chips)}</div>
+                    <div class="text-xs muted">${formatMoney(chipsToCents(item.chips))}</div>
+                  </div>
+                  ${editable ? `<button type="button" class="btn-ghost text-xs" data-del-${type}="${esc(item.id)}">Delete</button>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+          logEl.querySelectorAll('[data-del-buyin]').forEach((b) => b.addEventListener('click', () => { g.buyins = g.buyins.filter((x) => x.id !== b.dataset.delBuyin); saveStore(); renderAll(); }));
+          logEl.querySelectorAll('[data-del-loan]').forEach((b) => b.addEventListener('click', () => { g.loans = g.loans.filter((x) => x.id !== b.dataset.delLoan); saveStore(); renderAll(); }));
+        }
+      }
+
+      function updateTxValuePreview() {
+        document.getElementById('tx-value-preview').textContent = formatMoney(chipsToCents(Number(document.getElementById('tx-chips-input').value) || 0));
+      }
+
+      function renderFoodTab(ledger) {
+        const g = store.current, editable = canEdit();
+        const ps = document.getElementById('food-payer-select'), prev = ps.value;
+        ps.innerHTML = g.players.length ? g.players.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') : '<option value="">Add players first</option>';
+        if (g.players.some((p) => p.id === prev)) ps.value = prev;
+
+        const ids = new Set(g.players.map((p) => p.id));
+        selectedSplitIds = new Set([...selectedSplitIds].filter((id) => ids.has(id)));
+        const sb = document.getElementById('food-split-checkboxes');
+        if (!selectedSplitIds.size && g.players.length && !sb.dataset.userCleared) g.players.forEach((p) => selectedSplitIds.add(p.id));
+        sb.innerHTML = g.players.length
+          ? g.players.map((p) => `<button type="button" class="chip-toggle ${selectedSplitIds.has(p.id) ? 'on' : ''}" data-split-pid="${esc(p.id)}">${selectedSplitIds.has(p.id) ? '✓ ' : ''}${esc(p.name)}</button>`).join('')
+          : '<span class="text-xs muted">Add players first.</span>';
+        sb.querySelectorAll('[data-split-pid]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.dataset.splitPid;
+          if (selectedSplitIds.has(id)) selectedSplitIds.delete(id); else selectedSplitIds.add(id);
+          sb.dataset.userCleared = selectedSplitIds.size ? '' : '1';
+          renderFoodTab(computeGameLedger(g));
+        }));
+        updateFoodPreview();
+
+        document.getElementById('food-total-pill').textContent = `${formatMoney(ledger.totalFoodCents)} total`;
+        const fl = document.getElementById('food-list');
+        if (!g.expenses.length) fl.innerHTML = '<div class="empty">No food or drink expenses added yet.</div>';
+        else {
+          fl.innerHTML = g.expenses.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).map((ex) => {
+            const c = ex.splitBetween.length;
+            const splitLbl = c === g.players.length ? `All ${c}` : ex.splitBetween.map((id) => playerName(g, id)).join(', ');
+            return `
+              <div class="subcard between">
+                <div class="min-w-0">
+                  <div class="text-sm fw-600 truncate">${esc(ex.title)}</div>
+                  <div class="text-xs muted">Paid by <strong>${esc(playerName(g, ex.paidById))}</strong> · Split: ${esc(splitLbl)} (${formatMoney(c ? Math.round(ex.amountCents / c) : 0)} each)</div>
+                </div>
+                <div class="row">
+                  <span class="text-sm fw-700 tabular">${formatMoney(ex.amountCents)}</span>
+                  ${editable ? `<button type="button" class="btn-ghost text-xs" data-del-food="${esc(ex.id)}">Delete</button>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+          fl.querySelectorAll('[data-del-food]').forEach((b) => b.addEventListener('click', () => { g.expenses = g.expenses.filter((e) => e.id !== b.dataset.delFood); saveStore(); renderAll(); }));
+        }
+        document.getElementById('food-summary-card').classList.toggle('hidden', !g.players.length);
+        document.getElementById('food-player-summary').innerHTML = ledger.list.map((p) => `
+          <div class="subcard between">
+            <div class="min-w-0">
+              <div class="text-sm fw-600 truncate">${esc(p.name)}</div>
+              <div class="text-xs muted tabular">Paid ${formatMoney(p.foodPaidCents)} · Share ${formatMoney(p.foodShareCents)}</div>
+            </div>
+            <div class="text-sm fw-700 tabular ${p.foodNetCents > 0 ? 'c-success' : p.foodNetCents < 0 ? 'c-error' : 'muted'}">${formatSignedMoney(p.foodNetCents)}</div>
+          </div>`).join('');
+      }
+
+      function updateFoodPreview() {
+        const amt = parseFloat(document.getElementById('food-amount-input').value), n = selectedSplitIds.size;
+        document.getElementById('food-per-person-preview').textContent = !n ? 'Select at least 1 player' : amt > 0 ? `${formatMoney(Math.round((amt * 100) / n))} each (${n} players)` : `Split evenly across ${n} players`;
+      }
+
+      function renderSettleTab(ledger) {
+        const g = store.current, editable = canEdit();
+        const cl = document.getElementById('cashout-list');
+        if (!g.players.length) cl.innerHTML = '<div class="empty">Add players to enter end-of-night chip counts.</div>';
+        else {
+          cl.innerHTML = ledger.list.map((p) => `
+            <div class="subcard between">
+              <div class="min-w-0" style="flex:1;">
+                <div class="text-sm fw-600 truncate">${esc(p.name)}</div>
+                <div class="text-xs muted tabular">Bank: ${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})${p.loanNetChips ? ` · Loan net: ${p.loanNetChips > 0 ? '+' : ''}${formatChips(p.loanNetChips)}` : ''}</div>
+              </div>
+              <div class="row">
+                <div class="input-wrap" style="width:142px;">
+                  <input type="number" min="0" step="1" inputmode="numeric" class="input tabular pr-suffix" style="padding:7px 62px 7px 10px;background:var(--surface);"
+                    data-end-chips="${esc(p.id)}" value="${p.hasEndCount ? p.endChips : ''}" placeholder="Chips" ${editable ? '' : 'disabled'} />
+                  <span class="input-suffix tabular" data-end-val="${esc(p.id)}">${p.hasEndCount ? formatMoney(p.endCents) : '—'}</span>
+                </div>
+                ${editable ? `<button type="button" class="btn btn-sm" data-bust-btn="${esc(p.id)}">0</button>` : ''}
+                <div class="tabular text-xs fw-700 ${!p.hasEndCount ? 'muted' : p.pokerNetCents > 0 ? 'c-success' : p.pokerNetCents < 0 ? 'c-error' : 'muted'}" style="width:72px;text-align:right;" data-end-pl="${esc(p.id)}">
+                  ${p.hasEndCount ? formatSignedMoney(p.pokerNetCents) : 'Pending'}
+                </div>
+              </div>
+            </div>`).join('');
+
+          cl.querySelectorAll('[data-end-chips]').forEach((inp) => inp.addEventListener('input', () => {
+            const pid = inp.dataset.endChips, v = inp.value.trim();
+            if (v === '') delete g.finalChips[pid]; else g.finalChips[pid] = Math.max(0, Math.round(Number(v) || 0));
+            saveStore();
+            const nl = computeGameLedger(g), ps = nl.stats[pid];
+            renderHeaderAndKPIs(nl);
+            const vs = cl.querySelector(`[data-end-val="${pid}"]`), pls = cl.querySelector(`[data-end-pl="${pid}"]`);
+            if (vs) vs.textContent = ps.hasEndCount ? formatMoney(ps.endCents) : '—';
+            if (pls) {
+              pls.textContent = ps.hasEndCount ? formatSignedMoney(ps.pokerNetCents) : 'Pending';
+              pls.className = 'tabular text-xs fw-700 ' + (!ps.hasEndCount ? 'muted' : ps.pokerNetCents > 0 ? 'c-success' : ps.pokerNetCents < 0 ? 'c-error' : 'muted');
+            }
+            renderSettleDetails(nl);
+          }));
+          cl.querySelectorAll('[data-bust-btn]').forEach((b) => b.addEventListener('click', () => { g.finalChips[b.dataset.bustBtn] = 0; saveStore(); renderAll(); }));
+        }
+        renderSettleDetails(ledger);
+      }
+
+      function renderSettleDetails(ledger) {
+        const g = store.current, editable = canEdit();
+        const bn = document.getElementById('reconciliation-banner');
+        if (!g.players.length) { bn.className = 'banner banner-info'; bn.textContent = 'Add players and buy-ins to see reconciliation.'; }
+        else if (!ledger.allCounted) { bn.className = 'banner banner-info between'; bn.innerHTML = `<span>Counted <strong>${ledger.countedPlayers}/${g.players.length}</strong> · Issued <strong>${formatChips(ledger.totalBuyinChips)}</strong> · Counted <strong>${formatChips(ledger.totalCountedChips)}</strong></span><span class="c-primary fw-600">Enter remaining counts</span>`; }
+        else if (ledger.chipDiff === 0 && ledger.rawSumCents === 0) { bn.className = 'banner banner-success between'; bn.innerHTML = `<span>✓ Balanced! All ${formatChips(ledger.totalBuyinChips)} chips (${formatMoney(ledger.totalBuyinCents)}) accounted for.</span><span class="text-xs tabular">Loans: ${formatChips(ledger.totalLoanChips)} · Food: ${formatMoney(ledger.totalFoodCents)}</span>`; }
+        else {
+          bn.className = 'banner banner-warning between';
+          bn.innerHTML = `<div><strong class="c-warning">${ledger.chipDiff < 0 ? 'Missing' : 'Extra'} ${formatChips(Math.abs(ledger.chipDiff))} chips (${formatMoney(Math.abs(ledger.chipDiffCents))})</strong><div class="text-xs muted tabular">Issued ${formatChips(ledger.totalBuyinChips)} · Counted ${formatChips(ledger.totalCountedChips)}.</div></div>
+            ${editable ? `<label class="row text-xs fw-600" style="background:var(--surface);border:1px solid var(--border);padding:5px 10px;border-radius:8px;cursor:pointer;"><input id="distribute-diff-chk" type="checkbox" ${g.distributeDiff ? 'checked' : ''} /> Split difference evenly</label>` : ''}`;
+          const chk = document.getElementById('distribute-diff-chk');
+          if (chk) chk.addEventListener('change', () => { g.distributeDiff = chk.checked; saveStore(); renderAll(); });
+        }
+
+        document.getElementById('settle-mode-combined').classList.toggle('active', g.settleMode === 'combined');
+        document.getElementById('settle-mode-separate').classList.toggle('active', g.settleMode === 'separate');
+
+        const tc = document.getElementById('transfers-container');
+        if (!g.players.length) tc.innerHTML = '<div class="empty">No players yet.</div>';
+        else if (g.settleMode === 'combined') tc.innerHTML = renderTransferGroup('Combined Settlement (Poker + Loans + Food)', computeTransfers(ledger.list.map((p) => ({ id: p.id, name: p.name, cents: p.finalNetCents })), 'combined'), g, editable);
+        else tc.innerHTML = renderTransferGroup('Poker & Chip Loans', computeTransfers(ledger.list.map((p) => ({ id: p.id, name: p.name, cents: p.pokerPlusLoanAdjustedCents })), 'poker'), g, editable)
+          + renderTransferGroup('Food & Drinks', computeTransfers(ledger.list.map((p) => ({ id: p.id, name: p.name, cents: p.foodNetCents })), 'food'), g, editable);
+
+        tc.querySelectorAll('[data-paid-key]').forEach((chk) => chk.addEventListener('change', () => {
+          if (!editable) return;
+          if (chk.checked) g.paidTransfers[chk.dataset.paidKey] = true; else delete g.paidTransfers[chk.dataset.paidKey];
+          saveStore(); renderSettleDetails(computeGameLedger(g));
+        }));
+
+        const elLog = document.getElementById('current-email-log');
+        const logs = g.emailLogs || [];
+        if (logs.length) {
+          const last = logs[logs.length - 1];
+          elLog.textContent = `Last emailed (${last.method}) to ${last.recipients.join(', ')} on ${new Date(last.ts).toLocaleString()} · ${logs.length} total send(s)`;
+        } else elLog.textContent = 'Not emailed yet — click Send / Resend Results to Email when ready.';
+
+        renderNetChart(ledger);
+
+        const cCls = (v) => v > 0 ? 'c-success' : v < 0 ? 'c-error' : 'muted';
+        document.getElementById('breakdown-tbody').innerHTML = ledger.list.map((p) => `
+          <tr>
+            <td class="fw-600">${esc(p.name)}</td>
+            <td class="r tabular muted">${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})</td>
+            <td class="r tabular">${p.hasEndCount ? `${formatChips(p.endChips)} (${formatMoney(p.endCents)})` : '—'}</td>
+            <td class="r tabular ${cCls(p.pokerNetCents)}">${formatSignedMoney(p.pokerNetCents)}</td>
+            <td class="r tabular ${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</td>
+            <td class="r tabular ${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</td>
+            <td class="r tabular fw-700 ${cCls(p.finalNetCents)}">${formatSignedMoney(p.finalNetCents)}</td>
+          </tr>`).join('');
+        document.getElementById('breakdown-cards').innerHTML = ledger.list.map((p) => `
+          <div class="subcard stack" style="gap:6px;">
+            <div class="between"><span class="fw-600">${esc(p.name)}</span><span class="fw-700 tabular ${cCls(p.finalNetCents)}">${formatSignedMoney(p.finalNetCents)}</span></div>
+            <div class="text-xs tabular muted between"><span>Poker: <span class="${cCls(p.pokerNetCents)}">${formatSignedMoney(p.pokerNetCents)}</span></span><span>Loans: <span class="${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</span></span><span>Food: <span class="${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</span></span></div>
+          </div>`).join('');
+
+        const pre = document.getElementById('summary-text-preview');
+        if (!pre.classList.contains('hidden')) pre.textContent = buildSummaryText(g);
+      }
+
+      function renderTransferGroup(heading, res, game, editable) {
+        if (!res.transfers.length) return `<div class="subcard"><div class="text-xs fw-600 muted">${esc(heading)}</div><div class="text-sm" style="margin-top:4px;">No payments needed — everyone is even!</div></div>`;
+        const paidCount = res.transfers.filter((t) => game.paidTransfers && game.paidTransfers[t.key]).length;
+        return `<div class="subcard stack" style="gap:8px;">
+          <div class="between text-xs"><span class="fw-600 muted">${esc(heading)}</span><span class="muted tabular">${paidCount}/${res.transfers.length} paid</span></div>
+          ${res.transfers.map((t) => {
+            const paid = Boolean(game.paidTransfers && game.paidTransfers[t.key]);
+            return `<label class="transfer-row ${paid ? 'paid' : ''}">
+              <div class="row min-w-0">
+                <input type="checkbox" data-paid-key="${esc(t.key)}" ${paid ? 'checked' : ''} ${editable ? '' : 'disabled'} style="width:16px;height:16px;accent-color:var(--success);" />
+                <div class="t-label text-sm truncate"><strong>${esc(t.fromName)}</strong> <span class="muted">pays</span> <strong>${esc(t.toName)}</strong></div>
+              </div>
+              <div class="row"><strong class="tabular ${paid ? 'c-success' : ''}">${formatMoney(t.amountCents)}</strong>${paid ? '<span class="text-xs c-success fw-600">Paid</span>' : ''}</div>
+            </label>`;
+          }).join('')}
+          ${res.residual ? `<div class="text-xs c-warning">Unbalanced residual: ${formatSignedMoney(res.residual)}</div>` : ''}
+        </div>`;
+      }
+
+      function renderNetChart(ledger) {
+        const card = document.getElementById('chart-card');
+        if (!ledger.list.length) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        const sorted = ledger.list.slice().sort((a, b) => b.finalNetCents - a.finalNetCents);
+        const maxAbs = Math.max(100, ...sorted.map((p) => Math.abs(p.finalNetCents)));
+        const rowH = 34, svgH = sorted.length * rowH + 16, labelW = 92, barW = 240, valW = 76, midX = labelW + barW / 2, half = barW / 2 - 4;
+        const bars = sorted.map((p, i) => {
+          const cy = 8 + i * rowH + rowH / 2;
+          const bw = p.finalNetCents === 0 ? 0 : Math.max(3, (Math.abs(p.finalNetCents) / maxAbs) * half);
+          const color = p.finalNetCents > 0 ? 'var(--success)' : p.finalNetCents < 0 ? 'var(--error)' : 'var(--muted)';
+          const nm = p.name.length > 11 ? p.name.slice(0, 10) + '…' : p.name;
+          return `<text x="${labelW - 8}" y="${cy + 4}" text-anchor="end" fill="var(--text)" font-size="12" font-weight="500">${esc(nm)}</text>
+            ${bw ? `<rect x="${p.finalNetCents >= 0 ? midX : midX - bw}" y="${cy - 9}" width="${bw}" height="18" rx="4" fill="${color}" opacity="0.9"/>` : `<circle cx="${midX}" cy="${cy}" r="3" fill="var(--muted)"/>`}
+            <text x="${labelW + barW + 8}" y="${cy + 4}" text-anchor="start" fill="${color}" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">${formatSignedMoney(p.finalNetCents)}</text>`;
+        }).join('');
+        document.getElementById('net-chart-container').innerHTML = `<svg viewBox="0 0 ${labelW + barW + valW} ${svgH}" style="width:100%;max-width:540px;height:auto;" role="img" aria-label="Player net results bar chart"><line x1="${midX}" y1="8" x2="${midX}" y2="${svgH - 8}" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3"/>${bars}</svg>`;
+      }
+
+      function renderHistoryTab() {
+        const editable = canEdit();
+        document.getElementById('purged-notice').textContent = purgedCountNotice > 0 ? `${purgedCountNotice} expired night(s) auto-removed` : '';
+        document.getElementById('history-games-pill').textContent = `${store.history.length} saved night${store.history.length === 1 ? '' : 's'}`;
+
+        const agg = {};
+        store.history.forEach((h) => {
+          const l = computeGameLedger(h);
+          l.list.forEach((p) => {
+            const k = p.name.trim().toLowerCase();
+            if (!agg[k]) agg[k] = { name: p.name, games: 0, wins: 0, pokerNet: 0, foodNet: 0, totalNet: 0 };
+            agg[k].games++; if (p.pokerPlusLoanAdjustedCents > 0) agg[k].wins++;
+            agg[k].pokerNet += p.pokerPlusLoanAdjustedCents; agg[k].foodNet += p.foodNetCents; agg[k].totalNet += p.finalNetCents;
+          });
+        });
+        const rows = Object.values(agg).sort((a, b) => b.pokerNet - a.pokerNet);
+        const cCls = (v) => v > 0 ? 'c-success' : v < 0 ? 'c-error' : 'muted';
+        document.getElementById('leaderboard-container').innerHTML = !rows.length
+          ? '<div class="empty">Save a completed night to start your 6-month leaderboard.</div>'
+          : `<div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th class="r">Nights</th><th class="r">Poker W/L</th><th class="r">Food Net</th><th class="r">Overall</th></tr></thead>
+            <tbody>${rows.map((r, i) => `<tr><td class="muted tabular">${i + 1}</td><td class="fw-600">${esc(r.name)}</td><td class="r tabular muted">${r.games} (${r.wins}W)</td><td class="r tabular fw-600 ${cCls(r.pokerNet)}">${formatSignedMoney(r.pokerNet)}</td><td class="r tabular ${cCls(r.foodNet)}">${formatSignedMoney(r.foodNet)}</td><td class="r tabular fw-700 ${cCls(r.totalNet)}">${formatSignedMoney(r.totalNet)}</td></tr>`).join('')}</tbody></table></div>`;
+
+        const hl = document.getElementById('history-list');
+        if (!store.history.length) hl.innerHTML = '<div class="empty">No active saved nights.</div>';
+        else {
+          hl.innerHTML = store.history.map((h) => {
+            const l = computeGameLedger(h);
+            const top = l.list.slice().sort((a, b) => b.pokerPlusLoanAdjustedCents - a.pokerPlusLoanAdjustedCents)[0];
+            const expDays = daysUntil(h.expiresAtMs || (Date.now() + RETENTION_MS));
+            const sentCount = (h.emailLogs || []).length;
+            return `
+              <div class="subcard between">
+                <div class="min-w-0">
+                  <div class="row-wrap" style="gap:6px;">
+                    <span class="text-sm fw-600 truncate">${esc(h.title)}</span>
+                    <span class="pill ${expDays <= 14 ? 'pill-warning' : ''} tabular">Deletes in ${expDays}d</span>
+                    ${sentCount ? `<span class="pill pill-success tabular">Emailed ×${sentCount}</span>` : ''}
+                  </div>
+                  <div class="text-xs muted tabular" style="margin-top:3px;">
+                    ${esc(h.date)} · ${h.players.length} players · Pot ${formatMoney(l.totalBuyinCents, h.settings.currency)}${top ? ` · Winner: ${esc(top.name)} (${formatSignedMoney(top.pokerPlusLoanAdjustedCents, h.settings.currency)})` : ''}
+                  </div>
+                </div>
+                <div class="row-wrap" style="gap:6px;">
+                  <button type="button" class="btn btn-sm btn-primary" data-resend-history="${esc(h.id)}">${sentCount ? 'Resend Email' : 'Email Results'}</button>
+                  <button type="button" class="btn btn-sm" data-open-history="${esc(h.id)}">Open</button>
+                  ${editable ? `<button type="button" class="btn-ghost text-xs" data-del-history="${esc(h.id)}">Delete</button>` : ''}
+                </div>
+              </div>`;
+          }).join('');
+          hl.querySelectorAll('[data-resend-history]').forEach((b) => b.addEventListener('click', () => {
+            const found = store.history.find((h) => h.id === b.dataset.resendHistory);
+            if (found) openEmailModal(found, true);
+          }));
+          hl.querySelectorAll('[data-open-history]').forEach((b) => b.addEventListener('click', () => {
+            const found = store.history.find((h) => h.id === b.dataset.openHistory);
+            if (!found) return;
+            store.current = JSON.parse(JSON.stringify(found));
+            selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+            activeTab = 'settle';
+            renderAll();
+            showToast(`Opened "${found.title}"`);
+          }));
+          hl.querySelectorAll('[data-del-history]').forEach((b) => b.addEventListener('click', () => {
+            const found = store.history.find((h) => h.id === b.dataset.delHistory);
+            if (found) openConfirm('Delete Saved Night?', `Permanently delete "${found.title}" (${found.date})?`, 'Delete', () => deleteHistoryNight(found.id));
+          }));
+        }
+      }
+
+      function renderAll() {
+        applyAccessVisibility();
+        const ledger = computeGameLedger(store.current);
+        renderHeaderAndKPIs(ledger);
+        renderTabs();
+        renderTableTab(ledger);
+        renderFoodTab(ledger);
+        renderSettleTab(ledger);
+        renderHistoryTab();
+      }
+
+      // Player actions
+      function rememberRegular(name, email) {
+        const clean = name.trim();
+        if (!clean) return;
+        const idx = store.regulars.findIndex((r) => (typeof r === 'string' ? r : r.name).toLowerCase() === clean.toLowerCase());
+        if (idx >= 0) {
+          const prev = store.regulars[idx];
+          store.regulars[idx] = { name: clean, email: email || (typeof prev === 'object' ? prev.email : '') || '' };
+        } else {
+          store.regulars.push({ name: clean, email: email || '' });
+          if (store.regulars.length > 25) store.regulars = store.regulars.slice(-25);
+        }
+      }
+
+      function addPlayer(name, email) {
+        if (!canEdit()) return;
+        const clean = name.trim();
+        if (!clean) return;
+        if (store.current.players.some((p) => p.name.toLowerCase() === clean.toLowerCase())) return showToast(`${clean} is already added`);
+        const p = { id: uid('p'), name: clean, email: (email || '').trim() };
+        store.current.players.push(p);
+        selectedSplitIds.add(p.id);
+        rememberRegular(clean, p.email);
+        saveStore();
+        renderAll();
+        showToast(`Added ${clean}`);
+      }
+
+      function removePlayer(id) {
+        if (!canEdit()) return;
+        const g = store.current, p = g.players.find((x) => x.id === id);
+        if (!p) return;
+        openConfirm(`Remove ${p.name}?`, `This also removes ${p.name}'s buy-ins, loans, and expenses they paid.`, 'Remove', () => {
+          g.players = g.players.filter((x) => x.id !== id);
+          g.buyins = g.buyins.filter((b) => b.playerId !== id);
+          g.loans = g.loans.filter((l) => l.fromId !== id && l.toId !== id);
+          g.expenses = g.expenses.filter((e) => e.paidById !== id).map((e) => Object.assign({}, e, { splitBetween: e.splitBetween.filter((pid) => pid !== id) }));
+          delete g.finalChips[id];
+          selectedSplitIds.delete(id);
+          saveStore(); renderAll();
+        });
+      }
+
+      function quickBuyin(playerId) {
+        if (!canEdit()) return;
+        const chips = Math.max(1, Math.round(Number(store.current.settings.chipsPerSet) || 1000));
+        store.current.buyins.push({ id: uid('b'), playerId, chips, note: '', ts: Date.now() });
+        saveStore(); renderAll();
+        showToast(`+${formatChips(chips)} chips for ${playerName(store.current, playerId)}`);
+      }
+
+      function openPlayerEmailModal(pid) {
+        const p = store.current.players.find((x) => x.id === pid);
+        if (!p) return;
+        editingPlayerId = pid;
+        document.getElementById('pe-modal-title').textContent = `Email for ${p.name}`;
+        document.getElementById('pe-email-input').value = p.email || '';
+        document.getElementById('player-email-modal').classList.remove('hidden');
+      }
+
+      // Email Results / Resend Modal
+      function openEmailModal(game, isHistory) {
+        emailTargetGame = JSON.parse(JSON.stringify(game));
+        emailTargetIsHistory = Boolean(isHistory);
+        const sentBefore = (game.emailLogs || []).length > 0;
+        document.getElementById('email-modal-title').textContent = sentBefore ? 'Resend Results to Email' : 'Send Results to Email';
+        document.getElementById('email-modal-subtitle').textContent = `${game.title} (${game.date})`;
+        document.getElementById('email-subject-input').value = `${sentBefore ? '[Resent] ' : ''}${game.title} — Poker Results (${game.date})`;
+        document.getElementById('email-body-preview').textContent = buildSummaryText(game);
+        document.getElementById('email-status-msg').classList.add('hidden');
+
+        // Provider explanation
+        const pb = document.getElementById('email-provider-badge');
+        const pw = document.getElementById('email-passcode-wrap');
+        const sendBtn = document.getElementById('email-send-btn');
+        if (CFG.emailProvider === 'apps-script' && CFG.appsScriptUrl) {
+          pb.innerHTML = 'Sending via <strong>Google Apps Script (Gmail)</strong> — free forever, sends directly to all email IDs below.';
+          pw.classList.toggle('hidden', !CFG.appsScriptRequiresPasscode);
+          document.getElementById('email-passcode-input').value = localStorage.getItem(PASSCODE_KEY) || '';
+          sendBtn.textContent = sentBefore ? 'Resend Results' : 'Send Results';
+        } else if (CFG.emailProvider === 'emailjs' && CFG.emailjs && CFG.emailjs.publicKey) {
+          pb.innerHTML = 'Sending via <strong>EmailJS</strong> (free 200 emails/month) directly from the browser.';
+          pw.classList.add('hidden');
+          sendBtn.textContent = sentBefore ? 'Resend Results' : 'Send Results';
+        } else {
+          pb.innerHTML = '<strong>Instant Mail Draft Mode:</strong> Enter email ID(s) below to open your email app pre-filled (configure Google Apps Script or EmailJS in <code>config.js</code> for direct 1-click sending).';
+          pw.classList.add('hidden');
+          sendBtn.textContent = sentBefore ? 'Resend via Mail App' : 'Send via Mail App';
+        }
+
+        // Player email chips
+        const withEmails = (game.players || []).filter((p) => p.email && isValidEmail(p.email));
+        const selAll = document.getElementById('email-select-all-btn');
+        const chipWrap = document.getElementById('email-player-chips');
+        const recInput = document.getElementById('email-recipients-input');
+
+        // Pre-fill last recipients if resending, else saved player emails
+        if (sentBefore && game.emailLogs[game.emailLogs.length - 1].recipients.length) {
+          recInput.value = game.emailLogs[game.emailLogs.length - 1].recipients.join(', ');
+        } else {
+          recInput.value = withEmails.map((p) => p.email).join(', ');
+        }
+
+        if (withEmails.length) {
+          selAll.classList.remove('hidden');
+          chipWrap.innerHTML = withEmails.map((p) => `<button type="button" class="pill" data-add-email="${esc(p.email)}">+ ${esc(p.name)} (${esc(p.email)})</button>`).join('');
+          chipWrap.querySelectorAll('[data-add-email]').forEach((b) => b.addEventListener('click', () => {
+            const cur = parseEmailList(recInput.value);
+            if (!cur.some((e) => e.toLowerCase() === b.dataset.addEmail.toLowerCase())) cur.push(b.dataset.addEmail);
+            recInput.value = cur.join(', ');
+          }));
+        } else {
+          selAll.classList.add('hidden');
+          chipWrap.innerHTML = '<span class="text-xs muted">Tip: save emails on player cards for one-tap selection next month.</span>';
+        }
+
+        // Previous email logs
+        const lh = document.getElementById('email-log-history');
+        if ((game.emailLogs || []).length) {
+          lh.innerHTML = '<strong>Previous sends:</strong><br>' + game.emailLogs.slice(-3).reverse().map((l) => `• ${new Date(l.ts).toLocaleString()} → ${esc(l.recipients.join(', '))} (${esc(l.method)})`).join('<br>');
+        } else lh.textContent = '';
+
+        document.getElementById('email-modal').classList.remove('hidden');
+      }
+
+      async function sendEmailResults(forceMailto = false) {
+        if (!emailTargetGame) return;
+        const recipients = parseEmailList(document.getElementById('email-recipients-input').value);
+        const statusEl = document.getElementById('email-status-msg');
+        statusEl.classList.remove('hidden');
+
+        if (!recipients.length) {
+          statusEl.className = 'text-xs c-error fw-600';
+          statusEl.textContent = 'Please enter at least one valid email ID (e.g. name@gmail.com).';
+          return;
+        }
+        const subject = document.getElementById('email-subject-input').value.trim() || `${emailTargetGame.title} — Results`;
+        const textBody = buildSummaryText(emailTargetGame);
+        const htmlBody = buildSummaryHtml(emailTargetGame);
+
+        const useMailto = forceMailto || (CFG.emailProvider !== 'apps-script' && CFG.emailProvider !== 'emailjs') ||
+          (CFG.emailProvider === 'apps-script' && !CFG.appsScriptUrl) ||
+          (CFG.emailProvider === 'emailjs' && !(CFG.emailjs && CFG.emailjs.publicKey && CFG.emailjs.serviceId && CFG.emailjs.templateId));
+
+        if (useMailto) {
+          const url = `mailto:${encodeURIComponent(recipients.join(','))}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(textBody)}`;
+          window.open(url, '_blank');
+          if (canEdit()) {
+            emailTargetGame.emailLogs = emailTargetGame.emailLogs || [];
+            emailTargetGame.emailLogs.push({ ts: Date.now(), recipients, method: 'mail-draft' });
+            await persistGameEmailLog(emailTargetGame, emailTargetIsHistory);
+          }
+          document.getElementById('email-modal').classList.add('hidden');
+          renderAll();
+          showToast(`Opened mail draft for ${recipients.length} recipient(s)`);
+          return;
+        }
+
+        const sendBtn = document.getElementById('email-send-btn');
+        sendBtn.disabled = true;
+        statusEl.className = 'text-xs muted fw-600';
+        statusEl.textContent = 'Sending email...';
+
+        try {
+          if (CFG.emailProvider === 'apps-script') {
+            const passcode = document.getElementById('email-passcode-input').value.trim();
+            if (CFG.appsScriptRequiresPasscode && passcode) localStorage.setItem(PASSCODE_KEY, passcode);
+            const res = await fetch(CFG.appsScriptUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ passcode, to: recipients, subject, textBody, htmlBody, senderName: CFG.appName }),
+            });
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error((data && data.error) || 'Mailer returned an error');
+          } else if (CFG.emailProvider === 'emailjs') {
+            for (const to of recipients) {
+              const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  service_id: CFG.emailjs.serviceId,
+                  template_id: CFG.emailjs.templateId,
+                  user_id: CFG.emailjs.publicKey,
+                  template_params: { to_email: to, subject, message: textBody, html_message: htmlBody },
+                }),
+              });
+              if (!res.ok) throw new Error(`EmailJS error (${res.status})`);
+            }
+          }
+
+          if (canEdit()) {
+            emailTargetGame.emailLogs = emailTargetGame.emailLogs || [];
+            emailTargetGame.emailLogs.push({ ts: Date.now(), recipients, method: CFG.emailProvider });
+            await persistGameEmailLog(emailTargetGame, emailTargetIsHistory);
+          }
+          document.getElementById('email-modal').classList.add('hidden');
+          renderAll();
+          showToast(`Sent results to ${recipients.length} email(s)!`);
+        } catch (err) {
+          statusEl.className = 'text-xs c-error fw-600';
+          statusEl.textContent = 'Send failed: ' + (err.message || err) + ' — you can also click "Open in Mail App".';
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
+      function loadExampleGame() {
+        if (!canEdit()) return;
+        const now = Date.now();
+        store.current = {
+          id: uid('game'), title: 'Friday Poker Night (Example)', date: todayISO(),
+          createdAtMs: now, expiresAtMs: now + RETENTION_MS,
+          settings: { chipsPerSet: 1000, centsPerSet: 500, currency: '$' },
+          players: [
+            { id: 'ex_alex', name: 'Alex', email: 'alex@example.com' },
+            { id: 'ex_sam', name: 'Sam', email: 'sam@example.com' },
+            { id: 'ex_raj', name: 'Raj', email: '' },
+            { id: 'ex_maya', name: 'Maya', email: 'maya@example.com' },
+            { id: 'ex_dan', name: 'Dan', email: '' },
+          ],
+          buyins: [
+            { id: uid('b'), playerId: 'ex_alex', chips: 1000, note: 'Initial', ts: now - 10800000 },
+            { id: uid('b'), playerId: 'ex_sam', chips: 1000, note: 'Initial', ts: now - 10700000 },
+            { id: uid('b'), playerId: 'ex_raj', chips: 1000, note: 'Initial', ts: now - 10600000 },
+            { id: uid('b'), playerId: 'ex_maya', chips: 1000, note: 'Initial', ts: now - 10500000 },
+            { id: uid('b'), playerId: 'ex_dan', chips: 1000, note: 'Initial', ts: now - 10400000 },
+            { id: uid('b'), playerId: 'ex_raj', chips: 1000, note: 'Rebuy', ts: now - 7200000 },
+            { id: uid('b'), playerId: 'ex_dan', chips: 1000, note: 'Rebuy', ts: now - 5400000 },
+          ],
+          loans: [
+            { id: uid('l'), fromId: 'ex_alex', toId: 'ex_sam', chips: 1000, note: 'From stack', ts: now - 4800000 },
+            { id: uid('l'), fromId: 'ex_maya', toId: 'ex_dan', chips: 500, note: 'Half set', ts: now - 3200000 },
+          ],
+          expenses: [
+            { id: uid('e'), title: 'Pizza & Garlic Bread', amountCents: 3500, paidById: 'ex_maya', splitBetween: ['ex_alex', 'ex_sam', 'ex_raj', 'ex_maya', 'ex_dan'], ts: now - 6000000 },
+            { id: uid('e'), title: 'Drinks & Snacks', amountCents: 1600, paidById: 'ex_alex', splitBetween: ['ex_alex', 'ex_sam', 'ex_raj', 'ex_dan'], ts: now - 4200000 },
+          ],
+          finalChips: { ex_alex: 2400, ex_sam: 600, ex_raj: 3200, ex_maya: 800, ex_dan: 0 },
+          paidTransfers: {}, emailLogs: [], settleMode: 'combined', distributeDiff: false,
+        };
+        selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+        saveStore(); renderAll();
+        showToast('Loaded example night — check Cash Out & Settle!');
+      }
+
+      // Wire events
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderTabs(); if (activeTab === 'settle') renderSettleTab(computeGameLedger(store.current)); }));
+      document.getElementById('game-title-input').addEventListener('input', (e) => { store.current.title = e.target.value; saveStore(); });
+      document.getElementById('game-date-input').addEventListener('change', (e) => { store.current.date = e.target.value || todayISO(); saveStore(); });
+      document.getElementById('demo-btn').addEventListener('click', loadExampleGame);
+      document.getElementById('empty-demo-btn').addEventListener('click', loadExampleGame);
+      document.getElementById('save-history-btn').addEventListener('click', saveNightToDb);
+      document.getElementById('new-game-btn').addEventListener('click', () => {
+        if (!canEdit()) return;
+        const doNew = () => {
+          const keep = store.current.players.map((p) => ({ name: p.name, email: p.email }));
+          const s = Object.assign({}, store.current.settings);
+          store.current = createEmptyGame(keep);
+          store.current.settings = s;
+          selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+          saveStore(); renderAll();
+          showToast('Started new monthly game');
+        };
+        if (store.current.buyins.length || store.current.expenses.length) openConfirm('Start New Game?', 'Keeps player list & emails. Save this night to History first if you want to keep it for 6 months.', 'Start New Game', doNew);
+        else doNew();
+      });
+
+      document.getElementById('add-player-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nm = document.getElementById('new-player-name'), em = document.getElementById('new-player-email');
+        addPlayer(nm.value, em.value); nm.value = ''; em.value = ''; nm.focus();
+      });
+      document.getElementById('mode-buyin-btn').addEventListener('click', () => { txMode = 'buyin'; renderTableTab(computeGameLedger(store.current)); });
+      document.getElementById('mode-loan-btn').addEventListener('click', () => { txMode = 'loan'; renderTableTab(computeGameLedger(store.current)); });
+      document.getElementById('tx-chips-input').addEventListener('input', updateTxValuePreview);
+      document.getElementById('chip-tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = store.current, err = document.getElementById('tx-error'); err.classList.add('hidden');
+        if (!g.players.length) { err.textContent = 'Add a player first.'; err.classList.remove('hidden'); return; }
+        const fromId = document.getElementById('tx-from-select').value, toId = document.getElementById('tx-to-select').value;
+        const chips = Math.round(Number(document.getElementById('tx-chips-input').value) || 0), note = document.getElementById('tx-note-input').value.trim();
+        if (chips <= 0) { err.textContent = 'Enter chips greater than 0.'; err.classList.remove('hidden'); return; }
+        if (txMode === 'buyin') g.buyins.push({ id: uid('b'), playerId: fromId, chips, note, ts: Date.now() });
+        else {
+          if (g.players.length < 2 || fromId === toId) { err.textContent = 'Choose two different players.'; err.classList.remove('hidden'); return; }
+          g.loans.push({ id: uid('l'), fromId, toId, chips, note, ts: Date.now() });
+        }
+        document.getElementById('tx-note-input').value = '';
+        saveStore(); renderAll();
+      });
+      document.querySelectorAll('.log-filter-btn').forEach((b) => b.addEventListener('click', () => { logFilter = b.dataset.logFilter; renderTableTab(computeGameLedger(store.current)); }));
+
+      document.getElementById('food-amount-input').addEventListener('input', updateFoodPreview);
+      document.getElementById('food-split-all').addEventListener('click', () => { selectedSplitIds = new Set(store.current.players.map((p) => p.id)); document.getElementById('food-split-checkboxes').dataset.userCleared = ''; renderFoodTab(computeGameLedger(store.current)); });
+      document.getElementById('food-split-none').addEventListener('click', () => { selectedSplitIds.clear(); document.getElementById('food-split-checkboxes').dataset.userCleared = '1'; renderFoodTab(computeGameLedger(store.current)); });
+      document.getElementById('food-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = store.current, err = document.getElementById('food-error'); err.classList.add('hidden');
+        const title = document.getElementById('food-title-input').value.trim() || 'Food & Drinks';
+        const amt = parseFloat(document.getElementById('food-amount-input').value);
+        const splitBetween = Array.from(selectedSplitIds);
+        if (!amt || amt <= 0) { err.textContent = 'Enter a valid amount.'; err.classList.remove('hidden'); return; }
+        if (!splitBetween.length) { err.textContent = 'Select at least 1 player to split with.'; err.classList.remove('hidden'); return; }
+        g.expenses.push({ id: uid('e'), title, amountCents: Math.round(amt * 100), paidById: document.getElementById('food-payer-select').value, splitBetween, ts: Date.now() });
+        document.getElementById('food-title-input').value = ''; document.getElementById('food-amount-input').value = '';
+        saveStore(); renderAll();
+      });
+
+      document.getElementById('fill-zeros-btn').addEventListener('click', () => { store.current.players.forEach((p) => { if (store.current.finalChips[p.id] === undefined || store.current.finalChips[p.id] === '') store.current.finalChips[p.id] = 0; }); saveStore(); renderAll(); });
+      document.getElementById('clear-counts-btn').addEventListener('click', () => { store.current.finalChips = {}; store.current.distributeDiff = false; saveStore(); renderAll(); });
+      document.getElementById('settle-mode-combined').addEventListener('click', () => { store.current.settleMode = 'combined'; saveStore(); renderSettleTab(computeGameLedger(store.current)); });
+      document.getElementById('settle-mode-separate').addEventListener('click', () => { store.current.settleMode = 'separate'; saveStore(); renderSettleTab(computeGameLedger(store.current)); });
+
+      document.getElementById('email-results-btn').addEventListener('click', () => openEmailModal(store.current, false));
+      document.getElementById('close-email-btn').addEventListener('click', () => document.getElementById('email-modal').classList.add('hidden'));
+      document.getElementById('cancel-email-btn').addEventListener('click', () => document.getElementById('email-modal').classList.add('hidden'));
+      document.getElementById('email-select-all-btn').addEventListener('click', () => {
+        if (!emailTargetGame) return;
+        const all = (emailTargetGame.players || []).map((p) => p.email).filter((e) => e && isValidEmail(e));
+        document.getElementById('email-recipients-input').value = all.join(', ');
+      });
+      document.getElementById('email-send-btn').addEventListener('click', () => sendEmailResults(false));
+      document.getElementById('email-mailto-btn').addEventListener('click', () => sendEmailResults(true));
+
+      document.getElementById('copy-summary-btn').addEventListener('click', async () => {
+        const text = buildSummaryText(store.current);
+        try { await navigator.clipboard.writeText(text); showToast('Copied summary to clipboard!'); }
+        catch { const pre = document.getElementById('summary-text-preview'); pre.textContent = text; pre.classList.remove('hidden'); showToast('Summary shown below'); }
+      });
+      document.getElementById('toggle-preview-btn').addEventListener('click', () => {
+        const pre = document.getElementById('summary-text-preview');
+        const hidden = pre.classList.toggle('hidden');
+        if (!hidden) pre.textContent = buildSummaryText(store.current);
+      });
+
+      document.getElementById('copy-room-link-btn').addEventListener('click', async () => {
+        const url = new URL(window.location.href);
+        if (roomId) url.searchParams.set('room', roomId);
+        try { await navigator.clipboard.writeText(url.toString()); showToast('Copied private link!'); }
+        catch { showToast('Link: ' + url.toString()); }
+      });
+
+      document.getElementById('toggle-readonly-preview').addEventListener('click', () => {
+        previewReadOnly = !previewReadOnly; updateModeBanner(); renderAll();
+      });
+      document.getElementById('auth-btn').addEventListener('click', async () => {
+        if (!fb) return;
+        try {
+          if (currentUser) { await fb.mod.signOut(fb.auth); showToast('Signed out'); }
+          else { await fb.mod.signInWithPopup(fb.auth, new fb.mod.GoogleAuthProvider()); }
+        } catch (e) { showToast('Auth error: ' + (e.message || e)); }
+      });
+
+      // Settings modal
+      const updateSP = () => {
+        const c = Math.max(1, Number(document.getElementById('setting-chips-per-set').value) || 1000);
+        const d = Math.max(0.01, Number(document.getElementById('setting-dollars-per-set').value) || 5);
+        const cur = document.getElementById('setting-currency').value;
+        document.getElementById('settings-rate-preview').textContent = `${formatChips(c)} chips = ${cur}${d.toFixed(2)} · 1 chip = ${cur}${(d / c).toFixed(4)}`;
+      };
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        const s = store.current.settings;
+        document.getElementById('setting-chips-per-set').value = s.chipsPerSet;
+        document.getElementById('setting-dollars-per-set').value = (s.centsPerSet / 100).toFixed(2);
+        document.getElementById('setting-currency').value = s.currency;
+        updateSP();
+        document.getElementById('settings-modal').classList.remove('hidden');
+      });
+      ['setting-chips-per-set', 'setting-dollars-per-set', 'setting-currency'].forEach((id) => document.getElementById(id).addEventListener('input', updateSP));
+      document.getElementById('close-settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+      document.getElementById('cancel-settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+      document.getElementById('save-settings-btn').addEventListener('click', () => {
+        store.current.settings = {
+          chipsPerSet: Math.max(1, Math.round(Number(document.getElementById('setting-chips-per-set').value) || 1000)),
+          centsPerSet: Math.round(Math.max(0.01, Number(document.getElementById('setting-dollars-per-set').value) || 5) * 100),
+          currency: document.getElementById('setting-currency').value || '$',
+        };
+        document.getElementById('tx-chips-input').value = store.current.settings.chipsPerSet;
+        document.getElementById('settings-modal').classList.add('hidden');
+        saveStore(); renderAll();
+      });
+
+      // Player email modal
+      document.getElementById('close-pe-btn').addEventListener('click', () => document.getElementById('player-email-modal').classList.add('hidden'));
+      document.getElementById('cancel-pe-btn').addEventListener('click', () => document.getElementById('player-email-modal').classList.add('hidden'));
+      document.getElementById('save-pe-btn').addEventListener('click', () => {
+        const p = store.current.players.find((x) => x.id === editingPlayerId);
+        const em = document.getElementById('pe-email-input').value.trim();
+        if (em && !isValidEmail(em)) return showToast('Enter a valid email address');
+        if (p) { p.email = em; rememberRegular(p.name, em); saveStore(); renderAll(); showToast(`Updated email for ${p.name}`); }
+        document.getElementById('player-email-modal').classList.add('hidden');
+      });
+
+      // Confirm modal
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); });
+
+      // Export / Import JSON
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `poker-ledger-backup-${todayISO()}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000); showToast('Exported JSON backup');
+      });
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!p || !p.current) throw new Error('Invalid');
+            store.current = normalizeGame(p.current);
+            store.history = Array.isArray(p.history) ? p.history.map(normalizeGame) : [];
+            store.regulars = Array.isArray(p.regulars) ? p.regulars : [];
+            selectedSplitIds = new Set(store.current.players.map((x) => x.id));
+            saveStore(true); renderAll(); showToast('Backup imported');
+          } catch { showToast('Invalid backup file'); }
+          e.target.value = '';
+        };
+        r.readAsText(f);
+      });
+
+      // Room gate
+      function startAppWithRoom(code) {
+        roomId = code.trim();
+        const url = new URL(window.location.href);
+        if (roomId) { url.searchParams.set('room', roomId); window.history.replaceState({}, '', url.toString()); }
+        document.getElementById('room-gate').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        loadLocal();
+        selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+        renderAll();
+        initFirebase();
+      }
+
+      document.getElementById('gate-title').textContent = CFG.appName + ' (Private)';
+      document.getElementById('gate-hint').textContent = CFG.defaultRoomHint;
+      document.getElementById('room-gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('room-code-input').value.trim();
+        const err = document.getElementById('room-gate-error');
+        if (code.length < 12) { err.textContent = 'Room code must be at least 12 characters to keep it private.'; err.classList.remove('hidden'); return; }
+        err.classList.add('hidden');
+        startAppWithRoom(code);
+      });
+      document.getElementById('generate-room-btn').addEventListener('click', () => {
+        document.getElementById('room-code-input').value = randomRoomCode();
+      });
+
+      // Close modals on Escape or backdrop click
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['email-modal', 'settings-modal', 'player-email-modal', 'confirm-modal'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+        }
+      });
+      ['email-modal', 'settings-modal', 'player-email-modal', 'confirm-modal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) document.getElementById(id).classList.add('hidden'); });
+      });
+
+      // Boot
+      if (CFG.requireRoomCode && FIREBASE_ENABLED && (!roomId || roomId.length < 12)) {
+        document.getElementById('app').classList.add('hidden');
+        document.getElementById('room-gate').classList.remove('hidden');
+      } else {
+        if (!roomId) roomId = 'local-default';
+        startAppWithRoom(roomId);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+# Poker Night Ledger (Online, Private & Free Forever)
+
+A lightweight web app for monthly home poker games:
+- **Private & not publicly searchable:** Includes `noindex, nofollow` meta tags, `robots.txt`, HTTP `X-Robots-Tag` headers (`_headers` and `vercel.json`), and unlisted secret room URLs (`?room=<secret-code>`).
+- **Admin-only editing:** Anyone with the private link can view live results (read-only). Only verified admin email(s) listed in `config.js` and `firestore.rules` can edit scores, delete games, or send official emails.
+- **6-month database retention:** Every saved night stores an `expiresAtMs` timestamp set **180 days (6 months)** ahead. Expired nights are automatically hidden from viewers and purged from Firestore by admins on load/save *(works on the 100% free Firebase Spark plan — no billing card required, unlike Firestore TTL which requires Blaze)*.
+- **Email / Resend Results:** Prompts for email ID(s) (with saved player email chips + one-tap *Select All*), supports sending and resending results anytime, and logs who received each send.
+
+---
+
+## Quick 10-Minute Free Setup
+
+### 1. Create a Free Firebase Project (Database + Admin Login)
+1. Go to [Firebase Console](https://console.firebase.google.com/) and click **Create project** (stay on the free **Spark plan** — no credit card).
+2. **Authentication** → **Get started** → Enable **Google** sign-in.
+3. **Firestore Database** → **Create database** → Start in **production mode** → Pick a region close to you (e.g. `northamerica-northeast1` / Montreal or `us-central1`).
+4. Open the **Rules** tab, paste the contents of `firestore.rules`, replace `'REPLACE_WITH_ADMIN_EMAIL@gmail.com'` with your Google email (and optional backup co-host email), and click **Publish**.
+5. **Project settings** (gear icon) → **Your apps** → **Web (`</>`)** → Register app and copy the `firebaseConfig` object into `config.js`.
+6. Also put your admin email(s) into `config.js` → `adminEmails`.
+
+### 2. Enable Real Email Sending (Choose One — All Free)
+
+#### Option A: Google Apps Script (Recommended — Free Gmail, 100 emails/day, no domain needed)
+1. Open [script.google.com](https://script.google.com/) → **New project**.
+2. Paste `email-mailer.gs` into `Code.gs` and save.
+3. **Project Settings** → **Script Properties** → Add:
+   - Property: `PASSCODE`
+   - Value: any secret password only you (and co-hosts) know
+4. **Deploy** → **New deployment** → Type: **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. Copy the Web App URL into `config.js`:
+   ```js
+   emailProvider: 'apps-script',
+   appsScriptUrl: 'https://script.google.com/macros/s/.../exec',
+   ```
+   *(The passcode is NOT stored in `config.js` — the app asks the admin once and remembers it locally in their browser only.)*
+
+#### Option B: EmailJS (Free 200 emails/month)
+1. Create a free account at [emailjs.com](https://www.emailjs.com/) and connect Gmail/Outlook.
+2. Create an email template with variables: `{{to_email}}`, `{{subject}}`, `{{message}}`, `{{html_message}}`.
+3. Put `serviceId`, `templateId`, `publicKey` in `config.js` and set `emailProvider: 'emailjs'`.
+
+#### Option C: Instant Draft (`mailto:`, default)
+Works right away with zero setup—asks for email ID(s) and opens your default mail app pre-filled with the formatted results.
+
+### 3. Host Online for Free (Not Searchable)
+Upload this folder (no build step required!) to any free static host:
+- **Cloudflare Pages** (recommended — honors `_headers` for `X-Robots-Tag: noindex`)
+- **Netlify Drop** (drag & drop this folder; honors `_headers` and `robots.txt`)
+- **Vercel** (honors `vercel.json` and `robots.txt`)
+- **GitHub Pages** (honors `<meta name="robots" content="noindex">` and `robots.txt`; also add your hosting domain to Firebase → Authentication → Settings → **Authorized domains**!)
+
+### 4. Share Your Private Group Link
+Create a long random room code (e.g. `maple-poker-9k4m7p2x8r`) and share ONLY in your group chat:
+```
+https://your-site-url/?room=maple-poker-9k4m7p2x8r
+```
+- Everyone opening the link sees live scores (read-only).
+- Only the admin clicks **Sign in as Admin** to edit, save, and email results.
+- Every saved night auto-expires after **6 months (180 days)**.
+
+---
+
+## Optional: Keeping Data Safe Without Ever Paying
+- Click **Export Backup** on the **History** tab anytime if you want a permanent personal archive past 6 months.
+- Note on Google Apps Script privacy: `email-mailer.gs` sends with `to:` by default so everyone sees the thread. If you'd prefer hiding players' email addresses from one another, swap `to: recipients.join(',')` to `bcc: recipients.join(',')`.
