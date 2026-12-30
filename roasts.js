@@ -5,10 +5,8 @@
   const bank = [];
   function pool(category, language, lines) {
     lines.trim().split('\n').forEach((line, index) => {
-      const parts = line.split('|');
-      const film = language === 'bollywood' ? parts.shift() : null;
-      const [title, joke] = parts;
-      bank.push({id: category + '-' + language + '-' + index, category, language, film, title, joke});
+      const [title, joke] = line.split('|');
+      bank.push({id: category + '-' + language + '-' + index, category, language, title, joke});
     });
   }
 
@@ -452,296 +450,392 @@
 🥜 Moongfali Futures|Agli baar snacks mein bhi investment karenge.
 `);
 
-  // Filmi parodies: source film, setup, poker punchline.
-  pool('borrowLoss', 'bollywood', `
-Deewaar|Mere paas maa hai.|Chips aur paise toh dono khatam ho gaye. Maa ko mat batana.
-Hera Pheri|Utha le re baba, utha le!|Mere ko nahi, mera loan utha le.
-Don|Don ko pakadna mushkil hai.|Udhaar dete waqt toh bilkul bagal mein baitha tha.
-Ghajini|Pandrah minute baad…|Apna naam yaad hai. Lender ka naam tattoo karwana padega.
-Lagaan|Dugna lagaan dena padega!|Ek payment board ko, ek usko jo bola tha “le bhai, tension mat le.”
-Darr|K-k-k-kal de dunga.|Ab ringtone bhi UPI ki hai. Darr toh lagega.
-Bhaag Milkha Bhaag|Bhaag, payment request aayi!|Chair se lift tak ka naya national record.
-Special 26|Sir, ek chhoti si enquiry thi.|Chips issue kisne kiye aur aakhri baar zinda kab dekhe gaye?
-Drishyam|Do October ko kya hua tha?|Satsang yaad hai. Paise liye the, woh yaad nahi.
-Kal Ho Naa Ho|Aaj cash ho naa ho…|Kal subah lender ka good morning zaroor hoga.
-Gully Boy|Apna time aayega!|Lender pooch raha hai, exact date aur time bata sakta hai?
-Bajrangi Bhaijaan|Isko ghar pahunchana hai.|Chips waapas bhejna tha. Bhai ne khud ko cab mein bitha liya.
-Welcome|Control, Uday, control.|Uday ne toh control kiya tha. Udhaar ne nahi.
-Dil Chahta Hai|Goa ka plan abhi bhi on hai?|Haan, bas mere hisse ke paise ab tumhare paas hain.
-A Wednesday!|Main ek aam aadmi hoon.|Kal tak tha. Ab main aapka outstanding amount hoon.
-`);
+  // One short, recognisable setup and several original poker replies.
+  // Keep each key stable. A table reply works for any seat, even a ten-way tie.
+  function dialogues(language, text) {
+    for (const block of text.trim().split('\n\n')) {
+      const [header, ...replies] = block.split('\n');
+      const [key, film, title] = header.split('|');
+      for (const line of replies) {
+        const [category, joke] = line.split('|');
+        bank.push({id: 'dialogue-' + key + '-' + category, category, language, film, title, joke});
+      }
+    }
+  }
 
-  pool('repeat', 'bollywood', `
-Damini|Tareekh pe tareekh!|Yahan udhaar pe udhaar mil raha hai. Repayment ki hearing kab hai?
-Sholay|Kitne aadmi the?|Sawaal yeh hai, kitne bache hain jinse tune udhaar nahi liya?
-Hera Pheri|Hello, Devi Prasad ghar pe hain?|Nahi, aur unhone bhi bol diya hai ki chips nahi hain.
-Phir Hera Pheri|Ek scheme hai mere paas.|Tum mujhe hazaar do. Phir main tumhe ek aur scheme bataunga.
-Karan Arjun|Mere chips aayenge.|Rakhi ji ka vishwas dekh ke kisi ne phir hazaar de diye.
-Wanted|Ek baar jo maine commitment kar di…|Uske baad “last baar” kitni baar bolun, woh meri marzi.
-Dhoom 3|Is baar do-do kaise?|Ek loan purana tha. Doosra abhi tumhare saamne liya.
-Koi... Mil Gaya|Dhoop chahiye, dhoop!|Bhai ko har dus minute mein ek naya stack chahiye.
-Singham|Aata majhi satakli!|Lender ne pehli baar yeh tab bola jab tumne teesri baar “pehli baar” bola.
-Munna Bhai M.B.B.S.|Circuit, ek aur arrange kar.|Bhai, yeh poker table hai. Yahan bhi waiting list chal rahi hai.
-Kabhi Khushi Kabhie Gham|Bas, keh diya na?|“Last loan” ke baad interval kyun aa raha hai phir?
-Andaz Apna Apna|Do dost ek cup mein chai piyenge.|Aur dono ke chips ek hi banda khelega.
-Hera Pheri|Baburao ne phir kyun diya?|Iss sawaal ka jawaab agle part mein bhi nahi milega.
-Chup Chup Ke|Ab kuch bolna bhi nahi padta.|Khaali jagah pe ungli rakhi aur saamne wale ne stack saraka diya.
-Om Shanti Om|Ek chutki chips ki keemat…|Tum kya jaano? Tum toh har baar nayi chutki maang lete ho.
-`);
+  dialogues('ott', `
+binod|Panchayat|Dekh raha hai Binod?
+repeat|“Last baar” bolke phir haath aage kar diya. Ab toh lender bhi aankh bandh karke dene laga hai.
+lender|Chips maangne wale sab “bhaiya” bolte hain. Wapas maango toh “kaun bhaiya?”
+second|Paisa dono ko mila, par DP sirf ek ki badal rahi hai.
+table|Khud ki baari aate hi network gaya. Doosron ka hisaab 5G pe chal raha hai.
 
-  pool('lendLoss', 'bollywood', `
-Sholay|Bahut na-insaafi hai!|Chips bhi meri, haar bhi meri, profit tera?
-Maine Pyar Kiya|Dosti ka ek usool hai.|No sorry, no thank you… lekin paise wapas kar.
-Deewaar|Aaj mere paas kya hai?|Ek IOU, do regrets aur saamne wale ki sincere smile.
-Baazigar|Kabhi kabhi jeetne ke liye…|Doosron ko paise dene padte hain. Aaj doosre jeet bhi gaye.
-Sholay|Yeh chips mujhe de de, bhai.|Awaaz dost ki thi. Business model Don ka nikla.
-Kuch Kuch Hota Hai|Pyaar dosti hai.|Aur dosti ek unsecured loan hai. Aaj dono samajh aaye.
-Ghatak|Pinjre mein aake sher bhi…|Bhai ne toh pinjra bhi khud khareeda, chaabi bhi baant di.
-Hera Pheri|Yeh Baburao ka style hai.|Pehle loan approve karo, phir khud balance check karke ro.
-Chak De! India|Sattar minute hain tumhare paas.|Opposition ko finance karne ka time kisne nikaal diya?
-Dilwale Dulhania Le Jayenge|Ja chips, jee le apni zindagi.|Itni azaadi bhi nahi deni thi, Bauji.
-Dangal|Galti toh maari se.|Opponent ka diet plan bhi humne hi sponsor kar diya.
-Karz|Iss table ko maine pehle bhi dekha hai.|Ab table pe har chip ko dekh ke pichhla janam yaad aa raha hai.
-Agneepath|Naam Vijay. Kaam charity.|Baap ka naam poochhne se pehle debtor ka naam likh lo.
-Mughal-e-Azam|Anarkali ko bacha lo!|Khazane ki chaabi pehle hi Salim ko de di thi.
-Bhool Bhulaiyaa|Yeh awaaz kahan se aa rahi hai?|Apne hi diye hue chips doosri side khanak rahe hain.
-`);
+beizzati|Panchayat|Gajab beizzati hai yaar!
+last|Sabne thank you bola. Pehli baar samajh aaya ki party meri thi.
+lendLoss|Pehle chips diye. Ab usi bande ko UPI PIN daal ke paisa bhi dena hai.
+bust|Cash out pe mera naam aaya. Kisi ne ginna bhi zaroori nahi samjha.
+table|Strategy samjha raha tha. Kisi ne beech mein pichhle mahine ka screenshot bhej diya.
 
-  pool('borrowWin', 'bollywood', `
-Baazigar|Haar ke jeetne wale ko Baazigar kehte hain.|Aur doston ke paise se jeetne wale ko kamina.
-Guru|Bada socho, chhota udhaar lo.|Itna profit dekh ke lender ko co-founder banna hai.
-Lagaan|Hum jeet gaye, Bhuvan!|Bat padosi ka, ball padosi ki, prize money apni.
-Band Baaja Baaraat|Business mein dosti nahi.|Lekin opening capital ke liye thodi si chalegi.
-3 Idiots|Kaabil bano, paisa khud aayega.|Paisa khud chal ke nahi aaya. Bagal wale ne slide kiya tha.
-Gully Boy|Mera time aa gaya.|Ghadi bhi dost ki thi, waise.
-Rocket Singh|Salesman of the Year!|Ek “bhai please” mein itna sasta capital kisi ko nahi mila.
-Krrish|Yeh taaqat mujhe kahan se mili?|Jis dost se mili thi woh ab interest ka calculator khol raha hai.
-Jab We Met|Main apni favourite investment hoon.|Investment kisi aur ki hai, favourite apna hai.
-Swades|Loan ki ghar waapsi!|Ab tera principal tera. Baaki sab mera.
-Sultan|Asli pehelwan woh hai…|Jo doosre ke akhaade ki mitti bhi profit mein bech de.
-Dil Dhadakne Do|Kya hum business ki baat karein?|Ab profit ho gaya toh tumhe family yaad aa rahi hai?
-Dhoom 2|Perfect chori kaise hoti hai?|Pehle permission lo. Phir principal bhi time pe lauta do.
-Bhagam Bhag|Paise idhar se aaye, udhar gaye.|Beech mein commission kaafi achha reh gaya.
-Wake Up Sid|Sid, ab apne pairon pe khade ho jao.|Haan, pehle jiske joote hain usko wapas kar doon.
-`);
+sachiv|TVF Pitchers|Tu beer hai.
+multi|Har dost se thoda thoda liya. Ab sabko apna pint wapas chahiye.
+board|Har baar board khulta hai aur bhai bolta hai, ek aur thandi waali.
+even|Jhaag bahut tha. Glass mein paisa utna hi raha.
+table|Toh baar baar chips ke saath kyun aa raha hai, ab samajh aaya.
 
-  pool('multi', 'bollywood', `
-Sholay|Gabbar Singh — Chief Recovery Officer|“Kitne aadmi the?” “{players}, Sardar.” “Udhaar kitnon se liya?” “{lenders} se.” “Aur agla?” “Ab bas aapka bharosa hai, Sardar.”
-Hum Saath-Saath Hain|Yeh toh poora parivaar hai!|Har rishtedaar ki ek hi line hai. Mere waale kab dega?
-Kabhi Khushi Kabhie Gham|It’s all about loving your lenders.|Iss family photo mein sabka paisa laga hai.
-Special 26|Team poori ho gayi?|Raid karne aaya ek banda. Funding ke liye poori team chahiye thi.
-Amar Akbar Anthony|Khoon alag, bottle ek.|Alag alag stacks se supply ek hi patient ko jaa rahi hai.
-Main Hoon Na|Tu tension kyun leta hai?|Ek ne mana kiya toh doosre ne interval ke baad entry maari.
-Dil Chahta Hai|Hum dost the, hain, rahenge.|Payment tak toh group chhodne bhi nahi denge.
-Hum Aapke Hain Koun..!|Hum aapke hain koun?|Ek second. Naam ke aage kitna likha hai, usse bataata hoon.
-Aankhen|Plan mein kitne log hain?|Jitne logon ne chips diye, sabko laga plan sirf unko pata hai.
-Khosla Ka Ghosla!|Plot kis ke naam pe hai?|Registry kholi toh aadhe table ka joint ownership nikla.
-Lakshya|Lakshya kya hai tumhara?|Aaj har colour ki chip udhaar lekar collection complete karna hai.
-Zindagi Na Milegi Dobara|Har dost ek adventure choose karega.|Sabne ek hi choose kiya. Isko loan dena.
-Raajneeti|Sarkar bana loge?|Haan, bahar se kaafi support mila hai. Andar apna kuch nahi hai.
-Om Shanti Om|Poori kainaat lag gayi.|Kisi ne paisa diya, kisi ne chips. Kisi ne bola mera naam mat lena.
-Golmaal|Ismein mera kitna hai?|Yahi sawaal ek saath itne logon ne poochha ki subtitles chahiye.
-`);
-  pool('lender', 'bollywood', `
-Main Hoon Na|Chips khatam? Main hoon na.|Bas itna kehna tha. Ab poori class line mein khadi hai.
-Don|Don ka intezaar toh…|Yahan sabko sirf Don ke haath kholne ka intezaar tha.
-Sholay|Yeh haath mujhe de de, Thakur!|Haath kyun? Isse hi toh loan pass ho rahe hain.
-Sarkar|Nazdeek aao, baat karte hain.|Ek nod. Do chips. Paanch logon ko darr.
-Munna Bhai M.B.B.S.|Jaadu ki jhappi chahiye?|Nahi bhai, woh green waali gaddi chalegi.
-Lagaan|Lagaan maaf kar do, sahib.|Abhi chips haath se chhoote bhi nahi aur restructuring shuru.
-Singham|Meri ek hi policy hai.|Chips le ja, lekin phone silent pe mat daalna.
-Gangaajal|Aankh dikhaata hai?|Interest-free loan lene ke baad eye contact toh kar le.
-Swades|Gaon mein bijli aa gayi!|Bhai ne ek stack khola aur teen logon mein jaan aa gayi.
-Satte Pe Satta|Bade bhai ne bulaya hai.|Plate leke mat jaana. Hisaab ki diary leke jaana.
-Bajrangi Bhaijaan|Hum madad zaroor karenge.|Pehle bol camera kidhar hai, proof chahiye baad mein.
-Karan Arjun|Mere karzdaar aayenge.|Cash leke aayenge ya phir khali haath, woh suspense hai.
-Nayak|Ek din ka finance minister.|Ek hi raat mein itni schemes launch kar di.
-Dabangg|Thappad se darr nahi lagta.|Iske Sunday morning waale Excel se lagta hai.
-Piku|Motion clear hua?|Haan, ek taraf se chips nikal rahe hain. Wapas aana baaki hai.
-`);
+maza|Mirzapur|Shuru majboori mein kiye the, ab maza aa raha hai.
+borrowWin|Pehli baar loan liya tha bachne ke liye. Ab toh business model mil gaya.
+repeat|Pehle poochhta tha “de sakta hai?” Ab poochhta hai “kitne bache hain tere paas?”
+win|Profit ki pehli notification kya aayi, bhai ne office ka laptop band kar diya.
+table|Pehle “rules samjha do” bol raha tha. Ab dealer ki galtiyaan nikaal raha hai.
 
-  pool('board', 'bollywood', `
-Hera Pheri|Yeh board mujhe de do.|Har dus minute uthne se toh achha hai godown hi shift kar lo.
-Dhoom|Chor wapas zaroor aayega.|Board ke paas camera lagane ki bhi zaroorat nahi padi.
-Koi... Mil Gaya|Jadoo aa gaya!|Box khula, naya stack nikla. Bill bhi magic se hi bharoge?
-Dangal|Ek aur round, Papa?|Beta, is baar training ka kharcha khud de.
-Sholay|Arre o Samba, kitna inaam hai?|Inaam baad mein. Pehle board se aur hazaar nikaal.
-Chennai Express|Gaadi phir station pe aa gayi.|Board Junction. Yahan bhai ka permanent halt hai.
-Golmaal Returns|Phir se aap?|Board kholne waale ne ab naam poochhna chhod diya.
-Phir Hera Pheri|Pachees din mein paisa double.|Idhar toh board ka bill pachees minute mein double ho gaya.
-Housefull|Ek aur ke liye jagah hai?|Seat pe nahi. Buy-in column mein.
-Coolie No. 1|Samaan kidhar rakhun, sahib?|Seedha board ke paas rakh. Waise bhi aana jaana laga hai.
-Agneepath|Poora naam bol.|Naam chhod. Board pe mera running account dekh.
-Krrish 3|Ab kaunsi power chahiye?|Ek aur stack. Aur pichhli entry delete karne ki power.
-Bhool Bhulaiyaa 2|Phir se darwaaza khola kisne?|Manjulika bhi boli, box ka hinge toh oil karwa do.
-Jolly LLB|Milord, ek aur mauka.|Court ne fees leke hazaar chips aur de diye.
-Jab We Met|Main wapas aa gayi!|Board bola, ab toh toothbrush bhi yahin rakh lo.
-`);
+gaddi|Mirzapur|Gaddi pe chahe hum rahein ya Munna, niyam same hoga.
+winner|Kursi plastic ki thi. Uthte waqt chaar logon se payment lekar utha.
+second|Gaddi ki baat sunke khada ho gaya. Bhai, tumhare liye bagal mein stool hai.
+lender|Kursi jiske paas bhi ho, uske neeche ka loan isi ne pass kiya hai.
+table|Pehle uth ke dikhao. Neeche kisi ki paanch sau ki chip dabi hai.
 
-  pool('winner', 'bollywood', `
-Mr. India|Mogambo khush hua!|Baaki sab financially dukhi hue.
-Don|Don ko harana mushkil hi nahi…|Mehenga bhi hai. Aaj sabko alag alag invoice mila.
-Deewaar|Aaj mere paas bangla hai, gaadi hai…|Haan bhai, lekin usmein se kuch mere buy-in se aaya hai.
-Raees|Koi dhandha chhota nahi hota.|Khaaskar jab har Friday customers khud paise leke ghar aayein.
-Om Shanti Om|Itni shiddat se maine chips ko paane ki koshish ki…|Ki poori table ne ek ek karke khud de diye.
-Singham|Payment ki awaaz sunni hai?|Ab bhai phone ko speaker se jod ke baitha hai.
-Don 2|Dikh kyun nahi raha hoon?|Itna bada stack hai, ab video call pe baat karni padegi.
-Kaho Naa... Pyaar Hai|Kaho naa, kaun jeeta?|Humne sun liya bhai. Ab lift wale ko bhi batayega?
-Dangal|Gold toh gold hota hai.|Plastic ki chips ka tha. Speech Olympics waali de raha hai.
-Chak De! India|Mujhe sirf ek naam sunai de raha hai.|Sab payment karte waqt iska UPI naam verify kar rahe hain.
-Bajirao Mastani|Bajirao ne mohabbat ki hai.|Paison se. Aur aaj toh dono taraf se thi.
-Gadar|Hindustan zindabad tha…|Ek hand pump kya, bhai poora ATM ukhaad ke le gaya.
-Sultan|Koi tumhe tab tak nahi hara sakta…|Jab tak tum cash out karke ghar nikal jao.
-Kaalia|Hum jahaan khade hote hain…|Wahin se payment ki line shuru hoti hai.
-3 Idiots|Success jhak maarke peeche aayegi.|Aayi. Saath mein chhe log transaction ID leke bhi aaye.
-`);
+chacha|Mirzapur|Chacha, rest kariye, warna rest in peace ho jayenge.
+loss|Calculator bhi bol raha hai, dobara ginne se sign nahi badlega.
+board|Box kholne wale chacha ne bola, pehle tum rest karo.
+third|Teesre number pe ho. Ab aur kheloge toh medal bhi EMI pe jayega.
+table|Subah ke teen baje nayi strategy soojhi hai. Isko paani do, cards nahi.
 
-  pool('last', 'bollywood', `
-Phir Hera Pheri|Paisa hi paisa hoga!|Hua bhi… baaki sabke paas.
-Devdas|Kaun kambakht bardaasht karne ko peeta hai?|Hum toh apna bank balance bhoolne ke liye peete hain.
-Sholay|Yeh sannata kyun hai, bhai?|Sponsor ko abhi abhi pata chala ki sponsor woh hai.
-Anand|Zindagi badi honi chahiye.|Loss ko yeh dialogue kisne suna diya?
-Mughal-e-Azam|Salim, tumhe marne nahi denge.|Agli game ka sponsor itni mushkil se mila hai.
-Dil To Pagal Hai|Naam toh suna hoga.|Haan, sabke bank statement mein credit ke neeche.
-Hera Pheri|Mera toh itna life kharaab ho gaya…|Ki ab khud ki payment pe scratch card bhi tasalli deta hai.
-Border|Mission khatam, ab ghar chalein?|Ghar wapas jaane ka kiraya group ne alag se collect kiya.
-Dilwale Dulhania Le Jayenge|Bade bade shehron mein…|Itna bada loss chhoti si baat nahi hoti, Senorita.
-Gangs of Wasseypur|Sabka badla lega re tera…|Filhaal sabka bill bhar diya. Badla pending hai.
-Bhagam Bhag|Yeh sab hua kaise?|Replay dekhne ke liye bhi subscription bhar diya hai.
-Om Shanti Om|Aaj ki shaam kiske naam?|Naam aapka hai. Rakam sabmein baant di hai.
-Veer-Zaara|Itne saal intezaar kiya…|Aur apne hi chips se milne ke liye ab agla mahina wait karo.
-Ghayal|Ab aur kya dekhna baaki hai?|Bank statement kholo. Background music apne aap aa jayega.
-Bade Miyan Chote Miyan|Bade miyan toh bade miyan…|Baaki losses dekhe, phir aapka dekha. Zoom out karna pada.
-`);
+bawaal|Mirzapur|Padhai likhai karo, IAS-YAS bano…
+winner|Collector toh ban hi gaya. Aaj sabse paise collect kar raha hai.
+borrowLoss|Pehle economics ki supplementary clear karo. Wahi loan se fees bhi bharni hai.
+win|Pehli salary samajh ke mummy ko screenshot bhej diya.
+table|Syllabus mein probability thi. Bhai ne bas poker waala practical kiya.
 
-  pool('second', 'bollywood', `
-Jo Jeeta Wohi Sikandar|Aur jo doosra aaya?|Woh abhi tak calculator pe check kar raha hai ki food hataaya tha na?
-3 Idiots|Dost first aa jaaye toh…|Profit dekh ke hansi aayi. Uska profit dekh ke chali gayi.
-Chak De! India|Mujhe silver nahi chahiye.|Theek hai. Paise toh le lega na?
-Dangal|Silver jeetne ki bhi khushi hoti hai.|Papa aaye hain. Jaldi se result minimize kar.
-Kuch Kuch Hota Hai|Rahul, tum nahi samjhoge.|Profit mein hoon phir bhi uski crown kyun chubh rahi hai?
-Sholay|Do aadmi the, Sardar.|Ek ke sir pe crown tha. Doosra keh raha tha bas ek hand aur.
-Dilwale Dulhania Le Jayenge|Palat… palat…|Leaderboard refresh kiya. Dono naam wahi ke wahi rahe.
-Kabhi Haan Kabhi Naa|Main hero hoon na?|Haan, bas film ka naam winner ke naam pe hai.
-Student of the Year|Trophy kiski hai?|Bhai ne runner-up certificate ko frame mein thoda upar laga diya.
-Race|Race abhi khatam nahi hui!|Ho gayi hai. Dealer ne chadar bhi fold kar di.
-Baazigar|Thoda sa gap tha.|Itna hi tha toh ghar jaate waqt bhi baar baar kyun gina?
-Chhichhore|Result kuch bhi ho…|Family group mein photo aisi daali hai jaise trophy share hui ho.
-Dil To Pagal Hai|Mera number kab aayega?|Haan, ek banda aaj bhi isse aage nikal gaya.
-Zindagi Na Milegi Dobara|Dobara milegi kya?|Zindagi nahi. Sirf woh second-last hand maang raha hai.
-Dil Chahta Hai|Hum dono best friends hain.|Payment receive hote hi winner ko mute se hata dega.
-`);
+amar|Mirzapur|Hum amar hain.
+repeat|Stack kitni baar bhi khatam ho, “bhai thoda aur” bolke respawn ho jaate hain.
+borrowWin|Jis bande ko sabne out samjha tha, ab wahi payment request bhej raha hai.
+bust|Munna bhaiya, aap honge. Aapka stack toh do minute pehle chal basa.
+table|Kal subah office waale attendance lenge toh pata chalega.
 
-  pool('third', 'bollywood', `
-3 Idiots|Teesra kaun hai?|Jo medal ke saath bill ki photo bhi family group pe bhej raha hai.
-Amar Akbar Anthony|Teen log frame mein chahiye.|Door mat khade ho, warna winner tujhe crop kar dega.
-Sholay|Teen aur itna sa medal?|Sardar, pehle do gold aur silver le gaye.
-Dhamaal|Dus crore kahaan hain?|Pehle do ne liye. Tere liye parking validate karwa di.
-Lagaan|Ek run se bach gaye!|Podium ki boundary pe pair check kar lo.
-Munna Bhai M.B.B.S.|Circuit, apna bhi naam aaya kya?|Haan bhai. Scroll mat kar, yahin podium khatam hota hai.
-Kabhi Khushi Kabhie Gham|Welcome to the top three.|Ab bas seedhiyan ek aur chadhni thi. Lift bandh thi.
-Chup Chup Ke|Itni chup kyun hai?|Bhai bronze ko gold filter laga raha hai.
-Gully Boy|Asli hip hop yahan hai.|Do logon ko side deke hi entry mil paayi.
-Satte Pe Satta|Kitne bhai aage hain?|Bas do. Baaki sabko “chhotu” bolna shuru kar diya.
-Queen|Main akeli hi kaafi hoon.|Podium ki selfie mein dono ko hata diya.
-Deewaar|Pehle uska sign leke aao.|First aur second ke autograph le liye, ab medal uthao.
-Taare Zameen Par|Har bachcha special hai.|Lekin badge top teen ko hi mila, principal sir.
-Jab We Met|Train chhootne waali thi!|Podium ke last dabbe mein ek jagah mil gayi.
-Andaz Apna Apna|Teja main hoon.|Mark idhar hai. Bronze ka hai, dhyaan se dekh.
-`);
-  pool('even', 'bollywood', `
-3 Idiots|All is well.|Bas chaar ghante ki zindagi wapas chahiye.
-Hera Pheri|Ismein mera kya fayda?|Calculator ne pehli baar seedha jawaab diya. Zero.
-Golmaal|Yeh kya golmaal hai?|Paisa itna ghooma ki chakkar kha ke ghar hi aa gaya.
-Drishyam|Koi saboot hai ki main khela tha?|Statement dikha do. Court khud bari kar dega.
-Zindagi Na Milegi Dobara|Yeh raat dobara nahi milegi.|Paise toh saare mil gaye. Raat ka refund kidhar hai?
-Munna Bhai M.B.B.S.|Patient ab stable hai.|Itni der se graph seedha hai, doctor pulse bhi check kar lo.
-PK|Ee gola pe paisa nahi chalta kya?|Chala tha. Gol chakkar maarke wapas aa gaya.
-Andaz Apna Apna|Aap purush hi nahi…|Aap toh balance sheet ke equal sign hain.
-Deewaar|Main aaj bhi phenke hue paise…|Gine toh pata chala apne hi the. Utha liye.
-Jab We Met|Hum kahaan aa gaye?|Jahaan se nikle the. TC ko bas time ka fine dena hai.
-Don 2|Don laut aaya.|Ek ek paisa bhi saath laaya. Doosron ka ek bhi nahi.
-Kahaani|Itna bada twist?|End mein pata chala poori raat ka bank statement blank tha.
-Swades|Ghar wapas aa gaye.|Chips ko thoda foreign exposure mil gaya.
-Welcome|Miracle, miracle!|Itne decisions ke baad bhi paisa bach gaya. Science haar gayi.
-Dil Chahta Hai|Har saal yahin milenge.|Iss return pe toh savings account bhi Goa pahunch jayega.
-`);
+na-hoga|Gangs of Wasseypur|Tumse na ho payega.
+loss|Bank bola, “Transfer ho gaya.” Bas wahi ek kaam tha jo ho paaya.
+last|Taana samajh ke ignore kar diya. Woh toh free financial advice thi.
+lendLoss|Poker mein nahi hua. Doston ko working capital dene mein distinction aaya.
+table|Dealer ne sirf shuffle karne ko bola tha. Itna personal kyun ho gaye?
 
-  pool('win', 'bollywood', `
-Om Shanti Om|Picture abhi baaki hai mere dost.|Abhi toh sirf parking ka paisa nikla hai.
-Hera Pheri|Raju, kitna paisa hai?|Itna ki calculator landscape mode mein daalne ki zaroorat nahi.
-Dilwale Dulhania Le Jayenge|Bade shehar, chhota profit.|Senorita, service charge laga toh wapas minus mein hain.
-Khosla Ka Ghosla!|Zameen apni ho gayi?|Haan, itne mein flowerpot bhar ki mil jayegi.
-Guru|Aaj se apna business hai.|Visiting card chhapwaaya toh profit khatam ho jayega.
-Jab We Met|Aaj main khush hoon.|Decimal ke baad ke do digits ne izzat rakh li.
-Rockstar|Ab toh autograph de de.|Pen tu laana. Profit se sirf refill aayegi.
-Chennai Express|Don’t underestimate the power…|Chhota profit bhi family group pe bada font lagake bhej sakte hain.
-Bunty Aur Babli|Ek chhota sa kaam tha.|Paise nikaalne gaye the, bank ne bola minimum withdrawal se kam hai.
-Dabangg|Swagat nahi karoge hamara?|Ek rupaye ka bhi credit aaye toh entry slow motion mein hoti hai.
-Hungama|Itni khushi kis baat ki hai?|Bhai ke phone ne pehli baar “received” bola hai.
-Queen|Thank you, meri life badal gayi.|Ab pani puri mein extra sukhi puri ka risk le sakte hain.
-Taxi No. 9211|Bhaiya, kitna hua?|Meter dekh ke profit ne bola “main yahin utar jaaunga.”
-Special 26|Raid mein kya mila?|Do sikke aur ek unnecessarily confident press conference.
-Chupke Chupke|Kisi ko pata bhi nahi chala.|Profit itna shaant tha ki notification ne bhi vibrate nahi kiya.
-`);
+badla|Gangs of Wasseypur|Sabka badla lega re tera Faizal.
+last|Badla agli baar lega. Filhaal sabka bill bhar diya hai.
+winner|Pichhli baar ka hisaab yaad tha. Aaj interest bhi le gaya.
+borrowWin|Faizal ka comeback tha. Producer woh dost tha jisne chips diye.
+table|Pehle naam ke aage “paid” laga de, phir revenge plan karenge.
 
-  pool('loss', 'bollywood', `
-Dilwale Dulhania Le Jayenge|Ja Simran, jee le apni zindagi.|Mere chips ko bhi saath le jaane ki kya zaroorat thi?
-Sholay|Jo darr gaya, samjho…|Bach gaya. Jo call kar gaya, woh ab payment kar raha hai.
-Dabangg|Thappad se darr nahi lagta, sahib.|Ab toh sirf phone ke “ding” se lagta hai.
-Devdas|Paro, darwaaza khol do.|Wallet khola tha. Uske baad se himmat nahi hui.
-Baazigar|Bank ka dark mode on kiya?|Theme dark hai, par amount phir bhi laal dikh raha hai.
-Gangs of Wasseypur|Tumse na ho payega.|Bank ne transaction approve karke dialogue galat saabit kar diya.
-Veer-Zaara|Sarhad ke uss paar kya hai?|Mera paisa. Dono ko milaane ke liye vakil chahiye.
-Kabhi Khushi Kabhie Gham|Kabhi credit, kabhi debit.|Aaj credit waala scene censor board ne kaat diya.
-Lage Raho Munna Bhai|Gandhigiri karni hai?|Ek stack le gaye toh bhai ne doosra bhi aage kar diya.
-Bhool Bhulaiyaa|Kaun hai jo raat ko rota hai?|Manjulika nahi, bhai ka budgeting app hai.
-Bheja Fry|Dinner ke baad kya plan hai?|Seedha ghar jaake kharcha “groceries” mein daalna hai.
-Tamasha|Yeh meri kahaani nahi hai.|UPI ID tumhari hai. Ab director se baat kar lo.
-Chak De! India|Yeh sattar minute…|Overtime ka paisa milna tha, dena pad gaya.
-Jolly LLB|Objection, milord!|Court ne bola pehle amount transfer karo, emotional appeal baad mein.
-Bhagam Bhag|Kisne bola tha khelne ko?|“Bas baith, maza aayega” waale dost ko group mein tag karo.
-`);
+permission|Gangs of Wasseypur|Permission leni chahiye thi na?
+repeat|Pehli baar poochha tha. Ab toh seedha stack ki taraf haath badh raha hai.
+lender|Principal diya tha. Uske saath meri neend kaun le gaya?
+board|Board se phir chips lene se pehle ghar ka budget toh poochh leta.
+table|Group mein meri photo daal, lekin balance waala column crop kar.
 
-  pool('bust', 'bollywood', `
-Sholay|Ab tera kya hoga, Kaalia?|Bhai, pehle hazaar chips udhaar toh de.
-Mr. India|Laal chashma laao.|Chips invisible nahi hui hain. Sach mein chali gayi hain.
-Hera Pheri|Khali dabba kisne diya?|Bhai, bhar ke diya tha. CCTV dekh le.
-Deewaar|Mere paas kursi hai.|Woh bhi host ki hai. Jaate waqt yahin rakhna.
-Koi... Mil Gaya|Jadoo, kahaan ho tum?|Table pe itni jagah hai ki spaceship aaraam se land kar sakta hai.
-Dhoom 2|Kya safai se kaam kiya hai!|Ek chip tak nahi chhodi. Housekeeping impressed hai.
-Ghajini|Photo kyun kheench raha hai?|Kal yaad rahe ki yahaan kabhi stack hua karta tha.
-Drishyam 2|Yahaan khudai karni padegi.|Tablecloth ke neeche bhi dekh liya. Zero hi hai.
-Welcome|Bhai, yeh painting hai?|Haan. Title hai “Safed mez par yaadon ka stack”.
-Golmaal 3|Aage kya hai?|Khaali jagah. Peechhe kya hai? Payment ki line.
-PK|Remote mil gaya, chips kahaan hain?|Doosre gole pe check kar liya. Wahaan bhi zero.
-Talaash|Case band kar dein, sir?|Haan. Sofa ke neeche waali chip bhi kisi aur ki thi.
-Dil Chahta Hai|Aaj kuch alag karte hain.|Pehli baar cash-out ke liye ungli tak nahi hilaani padi.
-Bhootnath|Ab sirf rooh bachi hai.|Stack ki aatma abhi bhi uss khaali coaster ke paas bhatakti hai.
-Tumbbad|Khazana kidhar hai?|Hastar ko bhi yahan se khaali haath lautna pada.
-`);
+cinema|Gangs of Wasseypur|Jab tak iss desh mein cinema hai…
+bust|Hero waali entry, interval se pehle exit, end credits mein zero.
+third|Poster pe teen log hain. Fees dekh ke pata chalta hai lead kaun tha.
+loss|Slow motion mein chips daalne se scene achha bana. Result wahi raha.
+table|Har baar cards kholne se pehle itna pause kyun lete ho, Bachchan saab?
 
-  pool('table', 'bollywood', `
-Sholay|Basanti, zara dhyaan se!|Har hand ka podcast cash out ke baad record karenge.
-Andaz Apna Apna|Crime Master Gogo naam hai mera.|Aankhen nahi, chips gino. Ghar bhi jaana hai.
-Jab We Met|Main apni favourite hoon.|Table se second opinion maang ke mood mat kharaab karna.
-3 Idiots|Jahaanpanah, tussi great ho.|Strategy samjhaate waqt cards seedhe pakad lo pehle.
-Hera Pheri|Yeh kya ho raha hai, Baburao?|Wahi jo har Friday hota hai. Maths ke naam pe emotions.
-Dil Chahta Hai|Hum ek hand aur khelenge.|Iss dialogue ke teen sequels breakfast se pehle aa chuke hain.
-Don|Naam toh yaad rahega?|Haan. Har baar “Who’s playing?” pe pehla thumbs-up isi ka hai.
-Dangal|Coach saab, bas karo.|Theory ki class kal rakh lo. Aaj dealer ko ghar jaana hai.
-Bhool Bhulaiyaa|Darwaaza mat kholna!|Bahar subah ho gayi hai. Andar sabko lag raha hai abhi baarah baje hain.
-Munna Bhai M.B.B.S.|Bhai, tension nahi lene ka.|Yeh bolte waqt pair table ke neeche drum solo kar rahe the.
-Om Shanti Om|Rehearsal toh kar lete.|“Mujhe farak nahi padta” bolke chauthi baar result check kiya.
-Welcome|Majnu bhai, kya banaya hai?|Table ka seating plan tha. Tumne uspe bhi odds likh diye.
-Zindagi Na Milegi Dobara|Darr ke aage kya hai?|Ek notification. “Next Friday kaun aa raha hai?”
-Kahaani|Interval ke baad milte hain.|Bhai, tu snacks lene gaya tha. Poora plot badal gaya.
-Chak De! India|Team mein ek hi gunda ho sakta hai.|Aur woh hai jisne subah ke chhe baje ka alarm lagaya hai.
+risk|Scam 1992|Risk hai toh ishq hai.
+borrowLoss|Ishq tumhara tha. Risk uss dost ka tha jisne chips diye.
+winner|Ab sabko lecture milega. Kal tak yahi banda probabilities Google karta tha.
+even|Risk poora liya. Ishq ne “let’s just be friends” bol diya.
+table|Raat ko ishq. Subah bank statement dekh ke arranged marriage.
+
+shani|Scam 1992|Jeb mein money ho na, toh kundli mein Shani…
+win|Profit aate hi pandit ji ki appointment cancel kar di.
+lendLoss|Money doosre ki jeb mein hai. Shani apne paas reh gaya.
+bust|Ab sirf kundli bachi hai. Usmein bhi agla Friday kharaab hai.
+table|Cards baantne hain ya pehle sabki janam patri mila lein?
+
+market|Mirzapur|Yeh bhi theek hai.
+board|Board ko is investor ki philosophy bahut pasand aayi hai.
+second|Return zabardast hai. Bas ek doosra fund thoda zyada chal gaya.
+multi|Portfolio mein itne lender hain ki ab annual general meeting karni padegi.
+table|Chips khud ki ho toh yehi banda fixed deposit recommend karta hai.
+
+bhagwan|Sacred Games|Kabhi kabhi lagta hai apun hi bhagwan hai.
+winner|Aaj poore table ne chadhawa bhi chadha diya.
+loss|Phir river aaya aur mandir ke bahar chappal bhi nahi mili.
+borrowWin|Bhagwan ko bhi aaj ek bhakt se working capital chahiye tha.
+table|Cards dekhne ke baad bhi odds bagal wale se poochh raha hai.
+
+pachis|Sacred Games|Pachchees din hain tumhare paas.
+borrowLoss|Bhai ne payment request ko web series samajh liya. Season khatam hone pe dega.
+lender|Itna time kisne diya? Maine toh bola tha ghar pahunch ke kar dena.
+repeat|Pachchees din ka credit tha. Pachchees minute mein limit khatam.
+table|Itne din nahi hain bhai. Call karna hai ya fold?
+
+balidaan|Sacred Games|Balidaan dena hoga.
+last|Ek bande ne itna seriously le liya ki baaki sab bach gaye.
+lendLoss|Loan bhi diya aur khud loss bhi liya. Guruji ne sirf ek cheez maangi thi.
+third|Podium pe aane ke liye neend gayi. Medal sirf emoji ka mila.
+table|Kal ki subah toh de hi di. Ab kya phone ka charger bhi chahiye?
+
+minimum|The Family Man|Don’t be a minimum guy.
+win|Profit dekh ke manager ne phir wohi training video bhej diya.
+even|Performance review mein likha hai “exactly met starting balance”.
+board|Minimum buy-in se shuru kiya tha. Ab board se package revise karwa raha hai.
+table|Chips ginne ko diya toh bola, “Iske liye alag se hiring karo.”
+
+jeetu|Kota Factory|Tu phodega!
+bust|Jeetu bhaiya, stack phod diya. Ab ghar pe kya bolun?
+second|Itne achhe marks pe bhi ghar se phone aaya, “First kaun aaya?”
+even|Mock test samajh ke khela tha. Marks aur fees dono wapas mil gaye.
+table|Syllabus mein sirf teen cheezein thi. Call, raise, fold. Phir bhi doubt session chalu hai.
+`);
+  dialogues('bollywood', `
+kitne|Sholay|Kitne aadmi the?
+multi|“{players}, Sardar.” “Udhaar kitnon se liya?” “{lenders} se.” “Aur agla?” “Ab bas aapka bharosa hai, Sardar.”
+repeat|“Ginne ka time nahi mila, Sardar. Har baar wohi banda phir se aa gaya.”
+last|“{players}, Sardar.” “Aur sponsor?” “Ek hi kaafi tha.”
+table|“{players}, Sardar.” “Toh pizza ke {players} alag hisaab kyun bheje hain?”
+
+kaalia|Sholay|Ab tera kya hoga, Kaalia?
+bust|Bhai, pehle hazaar chips udhaar toh de.
+borrowLoss|Pehle lender ka call utha. Gabbar hold pe hai.
+second|Bas ek haath aur chahiye tha, Sardar. Sab log jootey pehen ke nikal gaye.
+table|Kab se “soch raha hoon” bol raha hai. Baaki logon ka kya hoga?
+
+sannata|Sholay|Itna sannata kyun hai, bhai?
+last|Sponsor ko abhi abhi pata chala ki sponsor woh hai.
+winner|Payment ki awaaz sunne ke liye bhai ne fan bhi bandh karwa diya.
+even|Zero ka screenshot dekh ke family group mein kisi ko samajh nahi aaya kya reply karein.
+table|Bill aaya hai. Poker face ab sabka perfect hai.
+
+haath|Sholay|Yeh haath mujhe de de, Thakur!
+lender|Haath ka kya karoge? Isi se toh loan pass ho rahe hain.
+lendLoss|Ek haath se loan diya. Doosre se apni payment kar di.
+repeat|“Haath nahi, usmein jo green chips hain bas woh de de.”
+table|Cards ke liye bola tha. Isne handshake karke good game bol diya.
+
+insaafi|Sholay|Bahut na-insaafi hai!
+lendLoss|Chips bhi meri, haar bhi meri, profit tera?
+third|Trophy ka size same tha jab tak winner ne apna emoji zoom nahi kiya tha.
+loss|Chips jaate waqt koi nahi bola. Ek samosa extra liya toh sab ginne lage.
+table|Dealer badal gaya. Kismat badalne ka option kidhar hai?
+
+mogambo|Mr. India|Mogambo khush hua!
+winner|Baaki sab financially dukhi hue.
+borrowWin|Loan waale ko principal mil gaya. Smile saari borrower le gaya.
+win|Pehle profit ka screenshot bheja. Ab sabse poochh raha hai ki caption kya daalun.
+table|Chai aa gayi. Isse zyada khushi ab tak kisi hand ne nahi di.
+
+maa|Deewaar|Mere paas maa hai.
+borrowLoss|Kyunki chips aur paise toh dono khatam ho gaye.
+bust|Maa ne bola tha jaldi aana. Zero stack ne baat rakh li.
+second|Uske paas crown hai. Mere paas mummy ka “mere liye tu hi first hai” waala message hai.
+table|Unko bolna meeting lambi chal rahi hai. Peechhe se “all in” chillana band karo.
+
+bungla|Deewaar|Aaj mere paas buildingein hain, property hai, bank balance hai…
+winner|Bhai, usmein se thoda sa mera buy-in bhi hai. Balcony pe naam likhwa dena.
+win|Bas bank balance ka screenshot bahut zoom karke dekhna padega.
+lender|Aur ek diary hai. Aaj kis kis ko kitne diye, woh sabse upar hai.
+table|Ek extra phone charger bhi hai kya? Payment karni hai.
+
+baazigar|Baazigar|Haar ke jeetne wale ko Baazigar kehte hain.
+borrowWin|Aur doston ke paise se jeetne wale ko kamina.
+loss|Dialogue ka pehla half ho gaya. Ab doosre half ki release date bata.
+second|Bhai ne second aake khud ko moral winner declare kar diya.
+table|Har baar showdown pe dialogue shuru kar deta hai. Pehle cards dikha.
+
+tareekh|Damini|Tareekh pe tareekh!
+repeat|Yahan udhaar pe udhaar mil raha hai. Repayment ki hearing kab hai?
+lender|Friday bola tha. Saal bhi likhwa lena chahiye tha.
+borrowLoss|Milord, mera client QR code scan karne ke liye teen hafte aur maangta hai.
+table|“Agla hand last hai” waala case ab Supreme Court mein hai.
+
+utha|Hera Pheri|Utha le re baba, utha le!
+borrowLoss|Mere ko nahi, mera loan utha le.
+last|Bhagwan ne sun liya. Poora stack utha liya.
+bust|Table pe uthaane ke liye ab sirf apna glass bacha hai.
+table|Host apni chadar ke liye bol raha hai. Raat ke chaar baj gaye hain.
+
+style|Hera Pheri|Yeh Baburao ka style hai!
+lendLoss|Pehle loan approve karo, phir khud balance dekh ke ro.
+board|Naya stack liya. Purani receipt ko coaster bana diya.
+even|Chips ko poori raat ghumaya aur subah ussi address pe chhod diya.
+table|Chashma sar pe rakh ke das minute se table ke neeche dhoondh raha hai.
+
+scheme|Phir Hera Pheri|Zor zor se bolke sabko scheme bata de!
+board|Board ka bill toh pachchees minute mein double ho gaya.
+repeat|Pehla loan abhi pending tha. Doosra lekar outstanding double kar diya.
+borrowWin|Lender ko scheme samajh aayi tab tak Raju profit leke nikal gaya.
+table|Raju, tu pehle pizza ke paise toh wapas kar.
+
+paisa|Phir Hera Pheri|Paisa hi paisa hoga!
+last|Hua bhi… baaki sabke paas.
+winner|Bhai ne sirf pehla slide dikhaya tha. “Aap sabka paisa mere paas” doosre pe tha.
+multi|Sabse thoda thoda liya. Scheme mein investors zyada hain, director ek.
+table|Cash out ke waqt sab “change hai kya” kyun poochh rahe hain phir?
+
+control|Welcome|Control, Uday, control.
+repeat|Dost ne bas chips count karne ke liye haath uthaya. Isko laga phir de raha hai.
+loss|UPI ke remarks mein jo likha hai, bhejne se pehle hata de.
+winner|Itna mat muskura, bill aaya toh sab teri taraf dekhenge.
+table|Kisi ne “ek aur hand” nahi bola. Tu khud hi dono taraf se baat kar raha hai.
+
+miracle|Welcome|Aloo le lo, kanda le lo!
+even|Puri raat dukaan khuli rakhi. Munafa zero. Uday bhai, kal se rate badhao.
+borrowWin|Thela bhi udhaar ka tha. Aaj mandi se profit leke lauta hai.
+third|Gold aur silver bik gaye. Bhai ke liye ek bronze kaanda bacha tha.
+table|Yeh poker hai, mandi nahi. Har raise pe “thoda kam karo na” kyun bolta hai?
+
+don|Don|Don ko pakadna mushkil hi nahin, namumkin hai.
+borrowLoss|Udhaar dete waqt toh bilkul bagal mein baitha tha.
+winner|Leaderboard pe bhi. Ab cab mein bhi. Payment aate hi nikal gaya.
+second|Don ko pakadne mein sirf ek seat ki kami reh gayi.
+table|Photo ke waqt mil jaata hai. Bartan uthaate waqt nahi.
+
+palat|Dilwale Dulhania Le Jayenge|Palat… palat… palat!
+second|Leaderboard refresh kiya. Dono naam wahi ke wahi rahe.
+loss|Bank statement mein transaction reverse aise nahi hota, Raj.
+lender|Chips chali gayi. Ek baar mudke dekh bhi nahi rahi hain.
+table|Card palatne bola tha. Bhai poori chair ghuma ke baith gaya.
+
+simran|Dilwale Dulhania Le Jayenge|Ja Simran ja, jee le apni zindagi.
+lendLoss|Mere chips ko bhi itni azaadi dene ki kya zaroorat thi, Bauji?
+loss|Paise ko jaane diya. Ab transaction history mein roz milenge.
+winner|Bauji, jaane se pehle ek baar mere QR pe bhi nazar daal lo.
+table|Darwaaze tak gaya tha. Kisi ne andar se cards shuffle kar diye. Wapas aa gaya.
+
+allwell|3 Idiots|All is well.
+even|Bas chaar ghante ki zindagi wapas chahiye.
+last|Dil ko samjha diya. Ab bank ko kaun samjhayega?
+win|Bhai ne profit dekha, phir fuel ka bill chhupa diya.
+table|Dil pe haath rakhna tha. Isne stack pe rakh liya.
+`);
+  dialogues('bollywood', `
+picture|Om Shanti Om|Picture abhi baaki hai mere dost.
+win|Abhi toh sirf parking ka paisa nikla hai.
+board|Interval mein popcorn lene gaya tha. Board se phir chips le aaya.
+borrowLoss|Film khatam ho gayi. Ab end credits mein lenders ke naam aayenge.
+table|Host ne lights on kar di. Isko lag raha hai interval hai.
+
+kainaat|Om Shanti Om|Itni shiddat se maine tumhe paane ki koshish ki hai…
+winner|Ki poori table ne ek ek karke apne chips de diye.
+multi|Poori kainaat ne funding ki. Ab poori kainaat payment maang rahi hai.
+third|Itni mehnat se bronze mila. Ab gold ke liye janam dobara lena padega?
+table|Dealer ne bola, “Bhai, ek ace maangna tha. Speech kyun de raha hai?”
+
+yaad|Om Shanti Om|Ek chutki sindoor ki keemat…
+repeat|Ek chutki chips ki keemat tum kya jaano? Har baar doosri plate se lete ho.
+lender|Jab se credit dena shuru kiya, ek ek chip ki keemat yaad hai.
+win|Chutki bhar profit hai, lekin announcement shaadi waali hai.
+table|Chutki bhar namkeen bola tha. Ab poora packet apni taraf kheench liya.
+
+commitment|Wanted|Ek baar jo maine commitment kar di…
+repeat|Uske baad “last baar” kitni baar bolun, woh meri marzi.
+borrowLoss|Payment ka promise kar diya. Ab apni bhi nahi sun raha.
+winner|“Aaj jaldi nikalunga” bolke sabka paisa bhi saath le gaya.
+table|Raat ko barah baje ghar pahunchna tha. Kaunse din, woh fix nahi hua.
+
+dosti|Maine Pyar Kiya|Dosti ka ek usool hai, madam.
+lendLoss|No sorry, no thank you… lekin paise wapas kar.
+lender|No paperwork, no collateral. Bas WhatsApp pe ek baar “haan liya” likh de.
+multi|Har dost ko laga woh special hai. Phir sabne loan log dekha.
+table|No cheating, no peeking. Phir chashme mein reflection kyun zoom kar raha hai?
+
+thappad|Dabangg|Thappad se darr nahi lagta, sahib…
+loss|Ab toh sirf phone ke “ding” se lagta hai.
+last|Group mein “hisaab bhej raha hoon” se lagta hai.
+borrowWin|Darr toh ab lender ki “profit sharing?” waali smile se lagta hai.
+table|Dealer ke “tumne cards dikha diye the kya?” se lagta hai.
+
+aayenge|Karan Arjun|Mere Karan Arjun aayenge.
+lender|Mere chips bhi aayenge. Maa, tracking ID toh bhej do.
+bust|Yahan toh ek chip laut aaye toh background music baj jaaye.
+repeat|Do stack chale gaye. Teesre ke liye maa se nahi, phir dost se poochha.
+table|Teen hand se do aces ka intezaar hai. Ab mandir ki ghanti hi baaki hai.
+
+bikhra|Devdas|Kaun kambakht bardaasht karne ko peeta hai?
+last|Hum toh apna bank balance bhoolne ke liye peete hain.
+loss|Paani ka glass bhi do haath se pakad raha hai. Aaj sab kuch slip ho raha hai.
+lendLoss|Pehle dosti ka ghoont, phir udhaar ka, upar se apna loss. Full tasting menu.
+table|Bhai yeh jeera soda hai. Paro ko phone karne ki zaroorat nahi.
+
+bade|Dilwale Dulhania Le Jayenge|Bade bade deshon mein aisi chhoti chhoti baatein…
+loss|Senorita, dollar ko rupees mein convert karke dekho. Ab bolo chhoti baat.
+win|Profit chhota hai, lekin ghar jaate jaate kahaani badi ho jayegi.
+even|Itni chhoti baat ki decimal ke baad bhi kuch nahi dikh raha.
+table|Baat chhoti thi. Explanation sunte sunte chips dobara gin liye.
+
+pushpa|Amar Prem|Pushpa, I hate tears.
+second|Doosre number pe bhi profit hai. Crown ki photo WhatsApp pe bhej denge.
+last|Rona hai toh ro le. Face ID ko ek baar seedha dekh le pehle.
+lendLoss|Rumal isko do. Jisko chips diye the woh toh hass raha hai.
+table|Pyaaz kaatne ke liye bola tha. Tumne purani results file kyun khol li?
+
+babu|Anand|Babumoshai, zindagi badi honi chahiye…
+last|Loss ko yeh dialogue kisne suna diya?
+win|Profit chhota hai, celebration ka guest list bada hai.
+even|Raat lambi ho gayi. Balance ek inch bhi nahi badha.
+table|Hand chhota rakho yaar. Baaki logon ki bhi zindagi hai.
+
+sooraj|Kaalia|Hum jahaan khade hote hain, line wahin se shuru hoti hai.
+winner|Sab haath mein phone leke khade hain. QR seedha pakad.
+lender|Bhai ki kursi ke paas loan counter kab khul gaya?
+third|Podium ki line iss taraf se shuru karo toh bhai first hai.
+table|Sab pizza ke liye khade the. Isko laga autograph chahiye.
+
+naam|Dil To Pagal Hai|Rahul, naam toh suna hoga.
+last|Haan, sabke bank statement mein credit ke neeche.
+win|Haan bhai. UPI pe naam verify kar rahe hain. Apni biography mat suna.
+multi|Naam sabko pata hai. Sabka amount alag alag hai.
+table|Game shuru hone se pehle hi teen baar spelling correct karwa chuka hai.
+
+favourite|Jab We Met|Main apni favourite hoon.
+winner|Baaki table se voting karwa ke mood mat kharaab karna.
+loss|Self-love ka budget aaj doston mein distribute ho gaya.
+even|Saara paisa apne paas hi rakh liya. Commitment dekho.
+table|Apni favourite hand ki story phir suna di. Ab toh waiter ko bhi yaad hai.
+
+geet|Jab We Met|Aap convince ho gaye ya main aur bolun?
+repeat|Loan mil gaya hai. Ab pitch deck band kar sakte ho.
+borrowWin|Pehle loan ke liye convince kiya. Ab profit sirf apna kyun hai, woh samjha raha hai.
+second|Sab maan gaye ki tum achha khele. Pehla number phir bhi nahi milega.
+table|Bas “fold” bolna tha. Kahaani Ambala tak pahunch gayi.
+
+circuit|Munna Bhai M.B.B.S.|Bhai, tension nahi lene ka…
+lender|Tension toh diya hai. Ab WhatsApp pe sirf question mark bhejta hai.
+board|Har refill pe yahi bolta hai. Board wala ab cash advance maang raha hai.
+bust|Zero se neeche stack jaa bhi nahi sakta. Ab sach mein tension nahi hai.
+table|Pair table ke neeche itna hil raha hai ki chai mein lehar aa gayi.
+
+sattar|Chak De! India|Sattar minute…
+even|Utne mein toh break even tha. Teen ghante aur laga ke confirm kar liya.
+third|Itni der se third pe tha. Baaki time position bachane mein lag gaya.
+board|Itne time mein toh board waale se first-name basis pe aa gaya.
+table|Coach ne poori team ko diye the. Isne ek decision mein le liye.
+
+mall|Phir Hera Pheri|Meri Anuradha aisa nahi kar sakti!
+borrowLoss|Anuradha ka pata nahi, bank ne toh “insufficient funds” bol diya.
+lendLoss|Loan diya tab bhi itna hi bharosa tha. Ab statement padh le.
+bust|Bhai chips khud gin le. Khaali jagah ko kitni baar count karun?
+table|Probability ko Anuradha bolna bandh kar. Woh bhi kabhi kabhi dhokha deti hai.
+
+aaya|Gadar|Hindustan zindabad tha, zindabad hai, zindabad rahega!
+winner|Hand pump kya, bhai poora ATM ukhaad ke le gaya.
+board|Paani nikaalne gaye the. Board se phir hazaar chips nikaal laaye.
+third|Medal bronze hai, parade gold waali chahiye.
+table|Hand pump chhod, pehle table ka woh hilta hua paaya theek kar.
+
+rishte|Shahenshah|Rishte mein toh hum tumhare baap lagte hain…
+lender|Tabhi pocket money ki line lagi hai. Yeh waali wapas bhi karni hai.
+borrowWin|Pocket money li, profit kamaaya, ab ghar mein hissa maang raha hai.
+multi|Family tree baad mein bana lena. Pehle loan waalon ka flowchart complete karo.
+table|Papa, ghar se phone aaya hai. Poochh rahe hain abhi tak nikle kyun nahi.
 `);
 
   function personalize(roast, players, lenders) {
-    if (roast.id !== 'multi-bollywood-0') return roast;
+    if (!roast.joke.includes('{')) return roast;
     return {...roast, joke: roast.joke.replace('{players}', players).replace('{lenders}', lenders)};
+  }
+
+  // Gangs of Wasseypur is a film included in both themed selections.
+  function matchesStyle(r, mode) {
+    if (mode === 'mixed') return !r.film;
+    return r.language === mode || (mode === 'bollywood' && r.film === 'Gangs of Wasseypur');
   }
 
   function categories(game, player, scores) {
@@ -775,15 +869,22 @@ Chak De! India|Team mein ek hi gunda ho sakta hai.|Aur woh hai jisne subah ke ch
     const scores = ledger.list.map(p => p.pokerPlusLoanAdjustedCents);
     // Keep Mixed as the original bilingual deck so saved reports do not change.
     const mode = game.roastLanguage || 'mixed';
-    const eligible = bank.filter(r => mode === 'mixed' ? !r.film : r.language === mode);
+    const eligible = bank.filter(r => matchesStyle(r, mode));
+    // Reusing a different punchline under the same dialogue still sounds
+    // repetitive. Avoid that setup for the whole table and the next draw.
+    const lastTitles = new Set(eligible.filter(r => recent.get(r.id) < game.lastRoastCount).map(r => r.title));
     const films = new Set();
+    const gabbar = 'dialogue-kitne-multi';
+    const reserveGabbar = mode === 'bollywood' && !recent.has(gabbar) &&
+      ledger.list.some(p => categories(game, p, scores).includes('multi'));
     const sorted = ledger.list.slice().sort((a, b) => b.pokerPlusLoanAdjustedCents - a.pokerPlusLoanAdjustedCents);
     return sorted.map(p => {
       const groups = categories(game, p, scores);
       const seed = game.id + '/' + p.id + '/' + (game.roastRound || 0);
       let hash = 0;
       for (const ch of seed) hash = (Math.imul(hash, 31) + ch.charCodeAt(0)) >>> 0;
-      const options = eligible.filter(r => groups.includes(r.category) && !used.has(r.id));
+      const options = eligible.filter(r => groups.includes(r.category) && !used.has(r.title)
+        && !(reserveGabbar && r.id.startsWith('dialogue-kitne-') && r.id !== gabbar));
       // Prefer an unused situation-specific joke. If a category runs low,
       // rotate through the oldest lines before repeating a recent one.
       const score = r => {
@@ -793,9 +894,9 @@ Chak De! India|Team mein ek hi gunda ho sakta hai.|Aur woh hai jisne subah ke ch
         let draw = hash;
         for (const ch of r.id) draw = Math.imul(draw ^ ch.charCodeAt(0), 16777619);
         const jitter = (Math.imul(draw ^ (draw >>> 16), 2246822519) >>> 0) / 4294967296;
-        const cooldown = age === undefined ? 0 : age < (game.lastRoastCount || 0) ? 100 : 2 + 5 / (age + 1);
+        const cooldown = lastTitles.has(r.title) ? 100 : age === undefined ? 0 : 2 + 5 / (age + 1);
         const variety = films.has(r.film) ? 0.65 : 0;
-        const highlight = r.id === 'multi-bollywood-0' && age === undefined ? -2 : 0;
+        const highlight = r.id === gabbar && age === undefined ? -4 : 0;
         return cooldown + priority * 0.6 + variety + highlight + (favourite && age === undefined ? -1 : jitter);
       };
       let choice, best = Infinity;
@@ -804,7 +905,7 @@ Chak De! India|Team mein ek hi gunda ho sakta hai.|Aur woh hai jisne subah ke ch
         if (weight < best) { choice = r; best = weight; }
       }
       if (!choice) return null;
-      used.add(choice.id);
+      used.add(choice.title);
       if (choice.film) films.add(choice.film);
       const lenders = new Set(game.loans.filter(l => l.toId === p.id).map(l => l.fromId));
       return { player: p, roast: personalize(choice, scores.length, lenders.size) };
@@ -822,5 +923,5 @@ Chak De! India|Team mein ek hi gunda ho sakta hai.|Aur woh hai jisne subah ke ch
     };
   }
 
-  globalThis.PokerRoasts = { bank, pick, advance, personalize };
+  globalThis.PokerRoasts = { bank, pick, advance, personalize, matchesStyle };
 })();

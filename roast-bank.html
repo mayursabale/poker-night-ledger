@@ -26,10 +26,10 @@
 <body>
   <header><small>♠ Poker night</small><h1>Roast bank</h1></header>
   <form role="search">
-    <input type="search" placeholder="Search film, title or punchline" aria-label="Search roasts">
+    <input type="search" placeholder="Search show, movie or punchline" aria-label="Search roasts">
     <select id="category" aria-label="Situation"><option value="">All situations</option></select>
     <select id="language" aria-label="Roast style">
-      <option value="">All styles</option><option value="en">English</option><option value="hi">Hinglish</option><option value="bollywood">Bollywood</option>
+      <option value="">All styles</option><option value="en">English</option><option value="hi">Hinglish</option><option value="bollywood">Bollywood</option><option value="ott">OTT &amp; Cult</option>
     </select>
   </form>
   <output aria-live="polite"></output>
@@ -49,10 +49,11 @@
     const main = document.querySelector('main');
     for (const [key, label] of Object.entries(labels)) category.add(new Option(label, key));
     function render() {
-      const query = form.querySelector('input').value.toLowerCase().trim();
+      const query = form.querySelector('input').value.toLowerCase().trim()
+        .replace(/wasse?y?pur/, 'wasseypur');
       const matches = PokerRoasts.bank.filter(r =>
         (!category.value || r.category === category.value) &&
-        (!language.value || r.language === language.value) &&
+        (!language.value || PokerRoasts.matchesStyle(r, language.value)) &&
         [r.film, r.title, r.joke].join(' ').toLowerCase().includes(query));
       document.querySelector('output').textContent = matches.length + ' of ' + PokerRoasts.bank.length + ' roasts';
       main.replaceChildren();
@@ -65,7 +66,7 @@
           const card = document.createElement('article');
           if (entry.film) {
             const credit = card.appendChild(document.createElement('div'));
-            credit.appendChild(document.createElement('small')).textContent = '🎬 ' + entry.film + ' · Poker parody';
+            credit.appendChild(document.createElement('small')).textContent = '🎬 ' + entry.film + ' · Poker twist';
           }
           card.appendChild(document.createElement('strong')).textContent = entry.title;
           card.appendChild(document.createElement('p')).textContent = PokerRoasts.personalize(entry, 7, 4).joke;

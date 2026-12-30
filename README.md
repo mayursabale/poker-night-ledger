@@ -17,11 +17,11 @@ A lightweight web app for monthly home poker games:
 
 ## Damage Report
 
-After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish, Mixed or Bollywood and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
+After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish, Mixed, Bollywood or OTT & Cult and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
 
 New nights rotate the jokes. Use **Save Night** after shuffling to keep that version in History. To browse all 600 jokes by situation, style or film, open [the roast bank](roast-bank.html) beside the app. It uses the same local catalogue and does not load any game data.
 
-**Bollywood** has 240 poker parodies across 16 situations. The film labels identify the inspiration. The jokes adapt familiar lines or imagine new scenes at the table. In the Sholay recovery joke the numbers come from the actual roster and the number of distinct lenders. The catalogue uses example numbers. **Mixed** keeps the original English and Hinglish selection.
+**Bollywood** and **OTT & Cult** pair 60 familiar dialogue cues with 240 original poker replies. The first line is a short cue in Romanized Hindi or English, sometimes shortened or paraphrased. The second is the poker joke. Both selections include *Gangs of Wasseypur*. Look under **OTT & Cult** for *Mirzapur* and *Panchayat*. In the Sholay recovery joke the numbers come from the actual roster and the number of distinct lenders. The catalogue uses example numbers. **Mixed** keeps the original English and Hinglish selection.
 
 ## Quick 10-Minute Free Setup
 
