@@ -469,6 +469,7 @@
           </div>
         </div>
         <div id="cashout-list"></div>
+        <div class="between tabular fw-600" id="cashout-total" aria-live="polite"></div>
         <div id="reconciliation-banner" class="banner"></div>
       </div>
 
@@ -864,6 +865,23 @@
         return map;
       }
 
+      // With every chip accounted for, the exact chip nets sum to zero.
+      // Floor signed amounts, then give the leftover cents to the largest
+      // fractional remainders. Ties use reverse seating order consistently.
+      function balanceChipRounding(rows, settings) {
+        const { chipsPerSet, centsPerSet } = settings;
+        const shares = rows.map((p, index) => {
+          const numerator = (p.endChips - p.buyinChips + p.loanNetChips) * centsPerSet;
+          const cents = Math.floor(numerator / chipsPerSet);
+          return { p, index, cents, remainder: numerator - cents * chipsPerSet };
+        });
+        const left = -shares.reduce((sum, item) => sum + item.cents, 0);
+        shares.sort((a, b) => b.remainder - a.remainder || b.index - a.index);
+        shares.forEach(({p, cents}, i) => {
+          p.diffAdjustCents = cents + (i < left ? 1 : 0) - p.pokerPlusLoanCents;
+        });
+      }
+
       function computeGameLedger(game) {
         const stats = {};
         (game.players || []).forEach((p) => {
@@ -907,9 +925,15 @@
         const totalBuyinCents = chipsToCents(totalBuyinChips, game.settings);
         const totalCountedCents = chipsToCents(totalCountedChips, game.settings);
         const allCounted = game.players.length > 0 && countedPlayers === game.players.length;
-        const rawSumCents = game.players.reduce((a, p) => a + stats[p.id].pokerPlusLoanCents + stats[p.id].foodNetCents, 0);
-        if (game.distributeDiff && allCounted && rawSumCents !== 0 && game.players.length > 0) {
-          const needed = -rawSumCents, sign = needed < 0 ? -1 : 1, abs = Math.abs(needed);
+        const list = game.players.map(p => stats[p.id]);
+        const chipDiff = totalCountedChips - totalBuyinChips;
+        const pokerSum = list.reduce((sum, p) => sum + p.pokerPlusLoanCents, 0);
+        const foodSum = list.reduce((sum, p) => sum + p.foodNetCents, 0);
+        if (allCounted && !chipDiff && pokerSum && !game.distributeDiff) {
+          balanceChipRounding(list, game.settings);
+        } else if (game.distributeDiff && allCounted && pokerSum) {
+          // Preserve previously confirmed splits, including their paid transfer keys.
+          const needed = -pokerSum, sign = needed < 0 ? -1 : 1, abs = Math.abs(needed);
           const base = Math.floor(abs / game.players.length), rem = abs - base * game.players.length;
           game.players.forEach((p, i) => { stats[p.id].diffAdjustCents = sign * (base + (i < rem ? 1 : 0)); });
         }
@@ -919,10 +943,10 @@
           s.finalNetCents = s.pokerPlusLoanAdjustedCents + s.foodNetCents;
         });
         return {
-          stats, list: game.players.map((p) => stats[p.id]),
+          stats, list, foodSum,
           totalBuyinChips, totalBuyinCents, totalLoanChips, totalCountedChips, totalCountedCents, totalFoodCents,
-          chipDiff: totalCountedChips - totalBuyinChips, chipDiffCents: totalCountedCents - totalBuyinCents,
-          countedPlayers, allCounted, rawSumCents,
+          chipDiff, chipDiffCents: totalCountedCents - totalBuyinCents,
+          countedPlayers, allCounted,
         };
       }
 
@@ -947,6 +971,12 @@
         return { transfers, residual: creditors.reduce((a, c) => a + c.amount, 0) - debtors.reduce((a, d) => a + d.amount, 0) };
       }
 
+      function adjustmentNote(p, ledger, currency) {
+        if (!p.diffAdjustCents) return '';
+        const label = ledger.chipDiff ? 'split' : 'rounding';
+        return `, ${label} ${formatSignedMoney(p.diffAdjustCents, currency)}`;
+      }
+
       // Build plain text & HTML email summaries
       function buildSummaryText(game) {
         const l = computeGameLedger(game);
@@ -960,7 +990,7 @@
         lines.push('');
         lines.push('Player Net Results:');
         l.list.slice().sort((a, b) => b.finalNetCents - a.finalNetCents).forEach((p) => {
-          lines.push(`• ${p.name}: ${formatSignedMoney(p.finalNetCents, cur)} (Poker ${formatSignedMoney(p.pokerNetCents, cur)}${p.loanNetCents !== 0 ? `, Loans ${formatSignedMoney(p.loanNetCents, cur)}` : ''}${p.foodNetCents !== 0 ? `, Food ${formatSignedMoney(p.foodNetCents, cur)}` : ''})`);
+          lines.push(`• ${p.name}: ${formatSignedMoney(p.finalNetCents, cur)} (Poker ${formatSignedMoney(p.pokerNetCents, cur)}${adjustmentNote(p, l, cur)}${p.loanNetCents !== 0 ? `, Loans ${formatSignedMoney(p.loanNetCents, cur)}` : ''}${p.foodNetCents !== 0 ? `, Food ${formatSignedMoney(p.foodNetCents, cur)}` : ''})`);
         });
         lines.push('');
         if (game.settleMode === 'combined') {
@@ -998,7 +1028,7 @@
         const rows = l.list.slice().sort((a, b) => b.finalNetCents - a.finalNetCents).map((p) => `
           <tr>
             <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;font-weight:600;">${esc(p.name)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.pokerNetCents)};">${esc(formatSignedMoney(p.pokerNetCents, cur))}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.pokerNetCents)};">${esc(formatSignedMoney(p.pokerNetCents, cur) + adjustmentNote(p, l, cur))}</td>
             <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.loanNetCents)};">${esc(formatSignedMoney(p.loanNetCents, cur))}</td>
             <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;color:${colorFor(p.foodNetCents)};">${esc(formatSignedMoney(p.foodNetCents, cur))}</td>
             <td style="padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;color:${colorFor(p.finalNetCents)};">${esc(formatSignedMoney(p.finalNetCents, cur))}</td>
@@ -1621,6 +1651,7 @@
 
           cl.querySelectorAll('[data-end-chips]').forEach((inp) => inp.addEventListener('input', () => {
             const pid = inp.dataset.endChips, v = inp.value.trim();
+            g.distributeDiff = false;
             if (v === '') delete g.finalChips[pid]; else g.finalChips[pid] = Math.max(0, Math.round(Number(v) || 0));
             saveStore();
             const nl = computeGameLedger(g);
@@ -1634,7 +1665,10 @@
       function renderSettleDetails(ledger) {
         const g = store.current, editable = canEdit();
         document.getElementById('settle-mode-combined').parentElement.classList.toggle('hidden', !g.expenses.length && g.settleMode === 'combined');
-        const ready = ledger.allCounted && (g.distributeDiff || (!ledger.chipDiff && !ledger.rawSumCents));
+        const ready = ledger.allCounted && !ledger.foodSum && (!ledger.chipDiff || g.distributeDiff);
+        const total = document.getElementById('cashout-total');
+        total.classList.toggle('hidden', !g.players.length);
+        total.innerHTML = `<span>Total chips: ${formatChips(ledger.totalCountedChips)} / ${formatChips(ledger.totalBuyinChips)}</span><span>Pot: ${esc(formatMoney(ledger.totalBuyinCents))}</span>`;
         const best = Math.max(0, ...ledger.list.map(p => p.pokerPlusLoanAdjustedCents));
         // The last count can change everyone's share of a discrepancy.
         document.querySelectorAll('[data-end-pl]').forEach((out, i) => {
@@ -1647,8 +1681,16 @@
         document.getElementById('chart-card').parentElement.classList.toggle('hidden', !ready);
         const bn = document.getElementById('reconciliation-banner');
         if (!g.players.length) { bn.className = 'banner banner-info'; bn.textContent = 'Add players and buy-ins to see reconciliation.'; }
-        else if (!ledger.allCounted) { bn.className = 'banner banner-info between'; bn.innerHTML = `<span>Counted <strong>${ledger.countedPlayers}/${g.players.length}</strong> · Issued <strong>${formatChips(ledger.totalBuyinChips)}</strong> · Counted <strong>${formatChips(ledger.totalCountedChips)}</strong></span><span class="c-primary fw-600">Enter remaining counts</span>`; }
-        else if (ledger.chipDiff === 0 && ledger.rawSumCents === 0) { bn.className = 'banner banner-success between'; bn.innerHTML = `<span>✓ Balanced! All ${formatChips(ledger.totalBuyinChips)} chips (${formatMoney(ledger.totalBuyinCents)}) accounted for.</span><span class="text-xs tabular">Loans: ${formatChips(ledger.totalLoanChips)} · Food: ${formatMoney(ledger.totalFoodCents)}</span>`; }
+        else if (!ledger.allCounted) {
+          bn.className = 'banner banner-info';
+          bn.textContent = `${ledger.countedPlayers} of ${g.players.length} players counted`;
+        } else if (ledger.foodSum) {
+          bn.className = 'banner banner-warning';
+          bn.textContent = 'Food expenses do not balance. Check the payer and participants under Food.';
+        } else if (!ledger.chipDiff) {
+          bn.className = 'banner banner-success between';
+          bn.innerHTML = `<strong>✓ Balanced</strong><span class="text-xs tabular">Loans: ${formatChips(ledger.totalLoanChips)} · Food: ${esc(formatMoney(ledger.totalFoodCents))}</span>`;
+        }
         else {
           bn.className = 'banner banner-warning between';
           bn.innerHTML = `<div><strong class="c-warning">${ledger.chipDiff < 0 ? 'Missing' : 'Extra'} ${formatChips(Math.abs(ledger.chipDiff))} chips (${formatMoney(Math.abs(ledger.chipDiffCents))})</strong><div class="text-xs muted tabular">Issued ${formatChips(ledger.totalBuyinChips)} · Counted ${formatChips(ledger.totalCountedChips)}.</div></div>
@@ -1687,7 +1729,7 @@
             <td class="fw-600">${esc(p.name)}</td>
             <td class="r tabular muted">${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})</td>
             <td class="r tabular">${p.hasEndCount ? `${formatChips(p.endChips)} (${formatMoney(p.endCents)})` : '—'}</td>
-            <td class="r tabular ${cCls(p.pokerNetCents)}">${formatSignedMoney(p.pokerNetCents)}</td>
+            <td class="r tabular ${cCls(p.pokerNetCents)}">${esc(formatSignedMoney(p.pokerNetCents) + adjustmentNote(p, ledger))}</td>
             <td class="r tabular ${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</td>
             <td class="r tabular ${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</td>
             <td class="r tabular fw-700 ${cCls(p.finalNetCents)}">${formatSignedMoney(p.finalNetCents)}</td>
@@ -1695,7 +1737,7 @@
         document.getElementById('breakdown-cards').innerHTML = ledger.list.map((p) => `
           <div class="subcard stack" style="gap:6px;">
             <div class="between"><span class="fw-600">${esc(p.name)}</span><span class="fw-700 tabular ${cCls(p.finalNetCents)}">${formatSignedMoney(p.finalNetCents)}</span></div>
-            <div class="text-xs tabular muted between"><span>Poker: <span class="${cCls(p.pokerNetCents)}">${formatSignedMoney(p.pokerNetCents)}</span></span><span>Loans: <span class="${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</span></span><span>Food: <span class="${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</span></span></div>
+            <div class="text-xs tabular muted between"><span>Poker: <span class="${cCls(p.pokerNetCents)}">${esc(formatSignedMoney(p.pokerNetCents) + adjustmentNote(p, ledger))}</span></span><span>Loans: <span class="${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</span></span><span>Food: <span class="${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</span></span></div>
           </div>`).join('');
 
         const pre = document.getElementById('summary-text-preview');
