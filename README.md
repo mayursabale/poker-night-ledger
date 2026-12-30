@@ -17,9 +17,11 @@ A lightweight web app for monthly home poker games:
 
 ## Damage Report
 
-After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish or Mixed and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
+After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish, Mixed or Bollywood and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
 
-New nights rotate the jokes. Use **Save Night** after shuffling to keep that version in History. To browse all 360 jokes by situation or language, open [the roast bank](roast-bank.html) beside the app. It uses the same local catalogue and does not load any game data.
+New nights rotate the jokes. Use **Save Night** after shuffling to keep that version in History. To browse all 600 jokes by situation, style or film, open [the roast bank](roast-bank.html) beside the app. It uses the same local catalogue and does not load any game data.
+
+**Bollywood** has 240 poker parodies across 16 situations. The film labels identify the inspiration. The jokes adapt familiar lines or imagine new scenes at the table. In the Sholay recovery joke the numbers come from the actual roster and the number of distinct lenders. The catalogue uses example numbers. **Mixed** keeps the original English and Hinglish selection.
 
 ## Quick 10-Minute Free Setup
 

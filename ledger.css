@@ -127,3 +127,4 @@ summary { cursor: pointer; padding-block: 10px; color: var(--muted); }
 .award { padding: 12px 0; border-top: 1px solid var(--border); }
 .award > strong { font-size: 16px; display: block; margin-block: 6px 2px; }
 .award .between { color: var(--primary); }
+.award .film-credit { color: var(--muted); font-size: 13px; margin-top: 10px; }

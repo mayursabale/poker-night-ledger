@@ -497,10 +497,11 @@
         <div class="stack">
           <div class="text-sm muted">Poker results include loans and exclude food.</div>
           <div id="roast-controls">
-            <select class="select" aria-label="Roast language" id="roast-language">
+            <select class="select" aria-label="Roast style" id="roast-language">
               <option value="mixed">Mixed</option>
               <option value="en">English</option>
               <option value="hi">Hinglish</option>
+              <option value="bollywood">🎬 Bollywood</option>
             </select>
             <button type="button" class="btn" id="shuffle-roasts">🎲 Shuffle</button>
           </div>
@@ -1723,13 +1724,14 @@
               ${person(player.id)}
               <strong class="tabular">${esc(formatSignedMoney(player.pokerPlusLoanAdjustedCents))}</strong>
             </div>
+            ${roast.film ? `<div class="film-credit">🎬 ${esc(roast.film)} · Poker parody</div>` : ''}
             <strong>${esc(roast.title)}</strong>
             <div class="muted">${esc(roast.joke)}</div>
           </div>`).join('');
         const text = ['♠️ ' + game.title + ' · Damage Report', 'Poker including loans, before food',
           ...report.map(({player, roast}) => [
             player.name + ' (' + formatSignedMoney(player.pokerPlusLoanAdjustedCents) + ')',
-            roast.title, roast.joke
+            ...(roast.film ? [`🎬 ${roast.film} · Poker parody`] : []), roast.title, roast.joke
           ].join('\n'))
         ].join('\n\n');
         const fallback = document.getElementById('roast-text');
