@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Roast bank · Poker Night</title>
+  <style>
+    :root { color-scheme: light dark; --page:light-dark(#f2f5f9,#0a1422); --paper:light-dark(white,#111e30); --ink:light-dark(#14263e,#eff6ff); --soft:light-dark(#50637b,#b4c5da); --rule:light-dark(#dae3ed,#32465e); --teal:light-dark(#006f69,#58d7c8); }
+    * { box-sizing:border-box; }
+    body { font:16px/1.45 system-ui,sans-serif; background:var(--page); color:var(--ink); margin:0 auto; padding:16px; max-width:700px; }
+    header { background:#122944; color:#eff6ff; border-radius:14px; padding:20px; }
+    h1 { font-size:25px; margin:0; }
+    header small { color:#73e1d4; font-weight:600; }
+    form { position:sticky; top:0; display:grid; grid-template-columns:1fr 38%; gap:8px; background:var(--page); padding:12px 0; }
+    input,select { font:inherit; color:inherit; background:var(--paper); min-width:0; padding:10px; min-height:46px; border:1px solid var(--rule); border-radius:10px; }
+    input { grid-column:1 / -1; }
+    section { margin:14px 0 22px; background:var(--paper); border:1px solid var(--rule); border-radius:14px; }
+    h2,article { padding:14px 16px; }
+    h2 { font-size:16px; color:var(--teal); margin:0; }
+    article { border-top:1px solid var(--rule); }
+    p { margin:4px 0 0; color:var(--soft); }
+    output { font-size:14px; color:var(--soft); }
+  </style>
+</head>
+<body>
+  <header><small>♠ Poker night</small><h1>Roast bank</h1></header>
+  <form role="search">
+    <input type="search" placeholder="Search show, movie or punchline" aria-label="Search roasts">
+    <select id="category" aria-label="Situation"><option value="">All situations</option></select>
+    <select id="language" aria-label="Roast style">
+      <option value="">All styles</option><option value="en">English</option><option value="hi">Hinglish</option><option value="bollywood">Bollywood</option><option value="ott">OTT &amp; Cult</option>
+    </select>
+  </form>
+  <output aria-live="polite"></output>
+  <main></main>
+  <script src="roasts.js"></script>
+  <script>
+    const labels = {
+      borrowLoss:'Borrowed and lost', repeat:'Repeated borrowing', lendLoss:'Lent and lost',
+      borrowWin:'Borrowed and won', multi:'Multiple lenders', lender:'Lending chips',
+      board:'Back to the board', winner:'First place', second:'Second place', third:'Third place',
+      last:'Biggest loss', even:'Broke even', win:'In profit', loss:'In the red',
+      bust:'Zero chips left', table:'Around the table'
+    };
+    const form = document.querySelector('form');
+    const category = document.getElementById('category');
+    const language = document.getElementById('language');
+    const main = document.querySelector('main');
+    for (const [key, label] of Object.entries(labels)) category.add(new Option(label, key));
+    function render() {
+      const query = form.querySelector('input').value.toLowerCase().trim()
+        .replace(/wasse?y?pur/, 'wasseypur');
+      const matches = PokerRoasts.bank.filter(r =>
+        (!category.value || r.category === category.value) &&
+        (!language.value || PokerRoasts.matchesStyle(r, language.value)) &&
+        [r.film, r.title, r.joke].join(' ').toLowerCase().includes(query));
+      document.querySelector('output').textContent = matches.length + ' of ' + PokerRoasts.bank.length + ' roasts';
+      main.replaceChildren();
+      for (const [key, label] of Object.entries(labels)) {
+        const entries = matches.filter(r => r.category === key);
+        if (!entries.length) continue;
+        const group = document.createElement('section');
+        group.appendChild(document.createElement('h2')).textContent = label;
+        for (const entry of entries) {
+          const card = document.createElement('article');
+          if (entry.film) {
+            const credit = card.appendChild(document.createElement('div'));
+            credit.appendChild(document.createElement('small')).textContent = '🎬 ' + entry.film + ' · Poker twist';
+          }
+          card.appendChild(document.createElement('strong')).textContent = entry.title;
+          card.appendChild(document.createElement('p')).textContent = PokerRoasts.personalize(entry, 7, 4).joke;
+          group.append(card);
+        }
+        main.append(group);
+      }
+    }
+    form.onsubmit = e => e.preventDefault();
+    form.oninput = render;
+    render();
+  </script>
+</body>
+</html>

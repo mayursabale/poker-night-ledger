@@ -12,8 +12,16 @@ A lightweight web app for monthly home poker games:
 
 1. Open **Players**, add the people playing tonight and tap **Deal** once if everyone starts with one stack. The button uses the current player count and chip rate. For uneven stacks or late arrivals, record each stack from **Board** instead.
 2. Select the lender under **From**, the borrower under **To**, and the number of chips. Only a transfer from **Board** adds new chips to the table. Tap a log row for its details or use **Undo last** for the latest individual entry.
-3. Under **Cash out**, enter each final chip count, including zero. Payments appear after the counts reconcile or you choose to split a difference. Crowns mark the best positive poker result after loans and adjustments, before food. Ties share the crown.
+3. Under **Cash out**, tap a count to replace it. Counts start at zero, so skip anyone who finished with no chips. The remaining total stays above the list. Payments appear when the totals match or you choose to split a difference. Crowns mark the best positive poker result after loans and adjustments, before food. Ties share the crown.
 4. Open **•••** to save the night, start a new game, change the chip rate or manage access. Choose **Edit** next to a player to change their chip avatar or email. Regulars retain their chip when added again.
+
+## Damage Report
+
+After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish, Mixed, Bollywood or OTT & Cult and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
+
+New nights rotate the jokes. Use **Save Night** after shuffling to keep that version in History. To browse all 600 jokes by situation, style or film, open [the roast bank](roast-bank.html) beside the app. It uses the same local catalogue and does not load any game data.
+
+**Bollywood** and **OTT & Cult** pair 60 familiar dialogue cues with 240 original poker replies. The first line is a short cue in Romanized Hindi or English, sometimes shortened or paraphrased. The second is the poker joke. Both selections include *Gangs of Wasseypur*. Look under **OTT & Cult** for *Mirzapur* and *Panchayat*. In the Sholay recovery joke the numbers come from the actual roster and the number of distinct lenders. The catalogue uses example numbers. **Mixed** keeps the original English and Hinglish selection.
 
 ## Quick 10-Minute Free Setup
 

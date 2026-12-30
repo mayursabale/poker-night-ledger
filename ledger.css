@@ -100,3 +100,31 @@ summary { cursor: pointer; padding-block: 10px; color: var(--muted); }
 #menu-btn.sync-error::after { content: ' !'; color: #ffac99; }
 #undo-last { font-size: 13px; margin-left: auto; }
 .toast { pointer-events: none; }
+
+/* Keep the running count pinned with the tabs while the player list scrolls. */
+#cashout-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+#remaining-chips { font-size: 17px; }
+#cashout-pot { grid-column: 2; grid-row: 1 / 3; color: var(--text); font-weight: 600; }
+#cashout-list input { min-height: 48px; font-size: 18px; scroll-margin-block: 150px 18px; }
+#cashout-list input:focus { background: var(--surface); border-color: var(--primary); }
+
+#damage-report summary { color: var(--text); font-weight: 650; font-size: 16px; }
+#damage-report summary span { font-weight: 400; margin-left: 6px; }
+#roast-controls:not([hidden]) { display: flex; gap: 10px; }
+#shuffle-roasts { flex-shrink: 0; }
+.award { padding: 12px 0; border-top: 1px solid var(--border); }
+.award > strong { font-size: 16px; display: block; margin-block: 6px 2px; }
+.award .between { color: var(--primary); }
+.award .film-credit { color: var(--muted); font-size: 13px; margin-top: 10px; }
