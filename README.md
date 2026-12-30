@@ -15,6 +15,12 @@ A lightweight web app for monthly home poker games:
 3. Under **Cash out**, tap a count to replace it. Counts start at zero, so skip anyone who finished with no chips. The remaining total stays above the list. Payments appear when the totals match or you choose to split a difference. Crowns mark the best positive poker result after loans and adjustments, before food. Ties share the crown.
 4. Open **•••** to save the night, start a new game, change the chip rate or manage access. Choose **Edit** next to a player to change their chip avatar or email. Regulars retain their chip when added again.
 
+## Damage Report
+
+After cash-out balances, expand **Damage Report** for one roast per player. Rankings use poker results after loans, before food. The host can choose English, Hinglish or Mixed and tap **Shuffle**. **Copy Damage Report** copies only the jokes and poker results. The payment summary and emails stay separate.
+
+New nights rotate the jokes. Use **Save Night** after shuffling to keep that version in History. To browse all 360 jokes by situation or language, open [the roast bank](roast-bank.html) beside the app. It uses the same local catalogue and does not load any game data.
+
 ## Quick 10-Minute Free Setup
 
 ### 1. Create a Free Firebase Project (Database + Admin Login)

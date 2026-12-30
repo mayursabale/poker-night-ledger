@@ -27,7 +27,7 @@ class CashOut(unittest.TestCase):
         self.addCleanup(self.page.close)
         # Serve only local assets, with sync and email disabled.
         self.page.route("**/*", lambda route: route.abort())
-        for name in ("index.html", "ledger.css"):
+        for name in ("index.html", "ledger.css", "roasts.js", "roast-bank.html"):
             self.page.route("http://localhost/" + name,
                             lambda route: route.fulfill(path=ROOT / route.request.url.split("/")[-1]))
         self.page.route("http://localhost/config.js", lambda route: route.fulfill(
@@ -110,6 +110,54 @@ class CashOut(unittest.TestCase):
         self.assertEqual(page.inner_text("#remaining-chips"), "10,000 chips remaining")
         page.click("[data-tab=table]")
         self.assertFalse(page.is_visible("#cashout-total"))
+
+    def test_browse_roast_bank(self):
+        page = self.page
+        page.goto("http://localhost/roast-bank.html")
+        self.assertEqual(page.locator("article").count(), 360)
+        page.select_option("#language", "hi")
+        self.assertEqual(page.locator("article").count(), 180)
+        page.select_option("#category", "repeat")
+        page.fill("input", "part 7")
+        self.assertEqual(page.locator("article").count(), 1)
+        self.assertIn("Bhai Last Baar", page.inner_text("article"))
+
+    def test_damage_report_stays_with_saved_results(self):
+        self.load_game([1800, 500, 1000, 700], [1000] * 4,
+                       loans=[{"fromId": "0", "toId": "1", "chips": 500}])
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 650})
+        page.click("#damage-report summary")
+        titles = page.locator(".award > strong")
+        before = titles.all_text_contents()
+        self.assertEqual(len(set(before)), 4)
+        self.assertIn("✈️ Vijay Mallya of Poker", before)
+        payments = page.inner_text("#transfers-container")
+        page.click("#shuffle-roasts")
+        self.assertTrue(set(before).isdisjoint(titles.all_text_contents()))
+        page.select_option("#roast-language", "hi")
+        chosen = titles.all_text_contents()
+        self.assertEqual(payments, page.inner_text("#transfers-container"))
+        self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+        self.assertTrue(all(t in page.input_value("#roast-text") for t in chosen))
+        page.click("#toggle-preview-btn")
+        self.assertTrue(all(t not in page.inner_text("#summary-text-preview") for t in chosen))
+        page.click("#menu-btn")
+        page.click("#save-history-btn")
+        page.click("#new-game-btn")
+        page.click("#confirm-ok-btn")
+        page.click("#deal-btn")
+        page.click("#cash-out")
+        self.assertFalse(page.is_visible("#damage-report"))
+        page.locator("[data-end-chips]").first.fill("4000")
+        page.click("#damage-report summary")
+        self.assertTrue(set(chosen).isdisjoint(titles.all_text_contents()))
+        page.click("[data-tab=history]")
+        page.click("[data-open-history]")
+        self.assertEqual(chosen, titles.all_text_contents())
+        page.click("#menu-btn")
+        page.click("#toggle-readonly-preview")
+        self.assertFalse(page.is_visible("#shuffle-roasts"))
 
     def test_fractional_rate_loans_and_expenses(self):
         self.load_game([0, 2, 7, 3], [3] * 4,

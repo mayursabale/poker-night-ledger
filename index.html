@@ -492,6 +492,23 @@
         <div id="current-email-log" class="text-xs muted"></div>
         <pre id="summary-text-preview" class="preview hidden"></pre>
       </div>
+      <details class="card" id="damage-report" hidden>
+        <summary>🎭 Damage Report <span class="muted text-sm">Player roasts</span></summary>
+        <div class="stack">
+          <div class="text-sm muted">Poker results include loans and exclude food.</div>
+          <div id="roast-controls">
+            <select class="select" aria-label="Roast language" id="roast-language">
+              <option value="mixed">Mixed</option>
+              <option value="en">English</option>
+              <option value="hi">Hinglish</option>
+            </select>
+            <button type="button" class="btn" id="shuffle-roasts">🎲 Shuffle</button>
+          </div>
+          <div id="roast-list" aria-live="polite"></div>
+          <button type="button" class="btn btn-primary" id="copy-roasts">Copy Damage Report</button>
+          <textarea id="roast-text" class="textarea" aria-label="Damage Report text" rows="6" readonly hidden></textarea>
+        </div>
+      </details>
       <details class="stack">
         <summary>Chart &amp; detailed results</summary>
       <div id="chart-card" class="card stack">
@@ -693,6 +710,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="config.js"></script>
+  <script src="roasts.js"></script>
   <script>
     (function () {
       const CFG = Object.assign({
@@ -1686,10 +1704,62 @@
         renderSettleDetails(ledger);
       }
 
+      function settlementReady(game, ledger) {
+        return ledger.cashoutStarted && !ledger.foodSum && (!ledger.chipDiff || game.distributeDiff);
+      }
+
+      function renderRoasts(ledger) {
+        const game = store.current;
+        const card = document.getElementById('damage-report');
+        card.hidden = !window.PokerRoasts || !settlementReady(game, ledger) || !ledger.totalBuyinChips;
+        if (card.hidden) return;
+        const report = PokerRoasts.pick(game, ledger);
+        const language = document.getElementById('roast-language');
+        language.value = game.roastLanguage || 'mixed';
+        document.getElementById('roast-controls').hidden = !canEdit();
+        document.getElementById('roast-list').innerHTML = report.map(({ player, roast }) => `
+          <div class="award">
+            <div class="between">
+              ${person(player.id)}
+              <strong class="tabular">${esc(formatSignedMoney(player.pokerPlusLoanAdjustedCents))}</strong>
+            </div>
+            <strong>${esc(roast.title)}</strong>
+            <div class="muted">${esc(roast.joke)}</div>
+          </div>`).join('');
+        const text = ['♠️ ' + game.title + ' · Damage Report', 'Poker including loans, before food',
+          ...report.map(({player, roast}) => [
+            player.name + ' (' + formatSignedMoney(player.pokerPlusLoanAdjustedCents) + ')',
+            roast.title, roast.joke
+          ].join('\n'))
+        ].join('\n\n');
+        const fallback = document.getElementById('roast-text');
+        fallback.value = text;
+        fallback.hidden = true;
+        document.getElementById('copy-roasts').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Damage Report copied');
+          } catch {
+            fallback.hidden = false;
+            fallback.focus();
+            fallback.select();
+          }
+        };
+        const shuffle = () => {
+          if (!canEdit() || store.current !== game) return;
+          Object.assign(game, PokerRoasts.advance(game, report), { roastLanguage: language.value });
+          saveStore();
+          renderRoasts(ledger);
+        };
+        language.onchange = shuffle;
+        document.getElementById('shuffle-roasts').onclick = shuffle;
+      }
+
       function renderSettleDetails(ledger) {
         const g = store.current, editable = canEdit();
         document.getElementById('settle-mode-combined').parentElement.classList.toggle('hidden', !g.expenses.length && g.settleMode === 'combined');
-        const ready = ledger.cashoutStarted && !ledger.foodSum && (!ledger.chipDiff || g.distributeDiff);
+        const ready = settlementReady(g, ledger);
+        renderRoasts(ledger);
         const remaining = document.getElementById('remaining-chips');
         const count = Math.abs(ledger.chipDiff);
         const unit = count === 1 ? 'chip' : 'chips';
@@ -2183,7 +2253,14 @@
         const doNew = (keepPlayers) => {
           const keep = keepPlayers ? store.current.players.map((p) => ({ name: p.name, email: p.email, avatar: p.avatar })) : [];
           const s = Object.assign({}, store.current.settings);
+          const previous = store.current;
           store.current = createEmptyGame(keep);
+          if (window.PokerRoasts && !example) {
+            const ledger = computeGameLedger(previous);
+            const report = settlementReady(previous, ledger) ? PokerRoasts.pick(previous, ledger) : [];
+            Object.assign(store.current, PokerRoasts.advance(previous, report));
+          }
+          document.getElementById('damage-report').open = false;
           activeTab = 'table';
           showMenu(false);
           store.current.settings = s;
