@@ -1339,14 +1339,30 @@
 
 
       // Persist the chip number, not rendered artwork. Older games only have names.
-      const chipColors = ['#096b69','#34599a','#923853','#65439a','#955218','#257051',
-        '#415072','#9b426c','#2e6784','#795333','#4a548d','#80443a'];
+      // One distinct fill per picker slot, with at least 4.5:1 contrast against white.
+      const chipColors = [
+        '#096b69', '#34599a', '#923853', '#65439a', '#955218', '#257051',
+        '#415072', '#9b426c', '#2e6784', '#795333', '#4a548d', '#80443a',
+        '#7060f0', '#084808', '#d82828', '#b040c0', '#1828b0', '#700868',
+        '#088808', '#8868a8', '#1878d0', '#787820', '#d03888', '#503820',
+        '#981090', '#800808', '#5808a0', '#4048d0', '#807070', '#b00808',
+        '#583050', '#184848', '#505808', '#283880', '#b85860', '#8040c8',
+        '#c00858', '#408080', '#6060c0', '#705870', '#086808', '#c05008',
+        '#9048a0', '#900860', '#7820a8', '#783870', '#505048', '#5078a8',
+      ];
       const suits = ['♠','♦','♣','♥'];
-      const chipCount = chipColors.length * suits.length;
-      const validChip = n => Number.isInteger(n) && n >= 0 && n < chipCount;
+      const chipCount = chipColors.length;
+      const overflowCount = 96 * 256;
+      const validChip = n => Number.isInteger(n) && n >= 0 && n < chipCount + overflowCount;
+      function chipColor(n) {
+        if (n < chipCount) return chipColors[n];
+        // Overflow colours use a separate RGB range (red 13, green 0–95).
+        const code = ((n - chipCount) * 13577 + 16271) % overflowCount;
+        return '#0d' + code.toString(16).padStart(4, '0');
+      }
       function chipIcon(n) {
-        const color = chipColors[n % chipColors.length];
-        const suit = suits[(n + Math.floor(n / chipColors.length)) % suits.length];
+        const color = chipColor(n);
+        const suit = suits[(n + Math.floor(n / 12)) % suits.length];
         return `<svg class="poker-chip" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="17" fill="${color}"/>
           <circle cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4 7.78"/>
@@ -1356,21 +1372,38 @@
       }
       document.getElementById('brand-chip').innerHTML = chipIcon(0);
 
+      // Prefer the colour furthest from its closest neighbour at this table.
+      const rgb = n => chipColor(n).slice(1).match(/../g).map(x => parseInt(x, 16));
+      function availableChip(used, reserved) {
+        const current = Array.from(used, rgb);
+        let best = -1, bestGap = -1;
+        for (let n = 0; n < chipCount; n++) {
+          if (used.has(n) || reserved.has(n)) continue;
+          const [r,g,b] = rgb(n);
+          const gap = Math.min(...current.map(([x,y,z]) =>
+            2 * (r-x)**2 + 4 * (g-y)**2 + 3 * (b-z)**2));
+          if (gap > bestGap) { bestGap = gap; best = n; }
+        }
+        if (best !== -1) return best;
+        let extra = chipCount;
+        while (used.has(extra) || reserved.has(extra)) extra++;
+        return extra;
+      }
+
       function assignChips(players) {
-        const used = new Set(players.map(p => p.avatar).filter(validChip));
+        const used = new Set();
         const reserved = new Set(store.regulars.map(r => r.avatar).filter(validChip));
+        // Honour prior choices first and repair duplicate IDs from imported games.
+        for (const p of players) {
+          if (validChip(p.avatar) && !used.has(p.avatar)) used.add(p.avatar);
+          else delete p.avatar;
+        }
         for (const p of players) {
           if (validChip(p.avatar)) continue;
           const name = p.name.toLowerCase();
           const saved = store.regulars.find(r => r.name?.toLowerCase() === name)?.avatar;
-          let n = validChip(saved) ? saved : Array.from(name).reduce((v,c) => (v * 31 + c.codePointAt(0)) % chipCount, 0);
-          // Leave returning players' chips available even when the seating order changes.
-          const unavailable = new Set(used);
-          if (!validChip(saved)) reserved.forEach(v => unavailable.add(v));
-          const blocked = unavailable.size < chipCount ? unavailable : used;
-          for (let i = 0; i < chipCount && blocked.has(n); i++) n = (n + 1) % chipCount;
-          p.avatar = n;
-          used.add(n);
+          p.avatar = validChip(saved) && !used.has(saved) ? saved : availableChip(used, reserved);
+          used.add(p.avatar);
         }
       }
       function person(id) {
@@ -1842,7 +1875,9 @@
         store.regulars.forEach(r => {
           if (validChip(r.avatar) && r.name.toLowerCase() !== p.name.toLowerCase()) used.add(r.avatar);
         });
-        picker.innerHTML = Array.from({length: chipCount}, (_, n) =>
+        const choices = Array.from({length: chipCount}, (_, i) => i);
+        if (p.avatar >= chipCount) choices.unshift(p.avatar);
+        picker.innerHTML = choices.map(n =>
           `<button data-avatar="${n}" aria-label="Chip ${n + 1}" aria-pressed="${n === p.avatar}" ${used.has(n) ? 'disabled' : ''}>${chipIcon(n)}</button>`
         ).join('');
         picker.onclick = e => {
