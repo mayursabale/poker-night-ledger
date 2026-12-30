@@ -339,6 +339,11 @@
         <button data-tab="settle" type="button" class="tab-btn">Cash out</button>
         <button data-tab="history" type="button" class="tab-btn">History</button>
       </div>
+      <div class="tabular hidden" id="cashout-total" aria-live="polite" aria-atomic="true">
+        <strong id="remaining-chips"></strong>
+        <span id="counted-chips"></span>
+        <span id="cashout-pot"></span>
+      </div>
     </nav>
 
     <!-- TAB 1: TABLE & CHIPS -->
@@ -459,17 +464,10 @@
     <section id="panel-settle" class="stack hidden">
       <div class="card stack">
         <div class="between">
-          <div>
-            <h2>Final chips</h2>
-            <p class="desc">Net includes loans and food. Leave uncounted stacks blank.</p>
-          </div>
-          <div class="row-wrap admin-only" style="gap:6px;">
-            <button id="fill-zeros-btn" type="button" class="btn btn-sm">Set blank to 0</button>
-            <button id="clear-counts-btn" type="button" class="btn btn-sm">Clear counts</button>
-          </div>
+          <h2>Final chips</h2>
+          <button id="clear-counts-btn" type="button" class="btn-ghost admin-only">Clear counts</button>
         </div>
         <div id="cashout-list"></div>
-        <div class="between tabular fw-600" id="cashout-total" aria-live="polite"></div>
         <div id="reconciliation-banner" class="banner"></div>
       </div>
 
@@ -889,7 +887,6 @@
             id: p.id, name: p.name, email: p.email || '',
             buyinChips: 0, buyinCents: 0, loanLentChips: 0, loanBorrowedChips: 0,
             loanNetChips: 0, loanNetCents: 0,
-            hasEndCount: game.finalChips && game.finalChips[p.id] !== undefined && game.finalChips[p.id] !== '' && game.finalChips[p.id] !== null,
             endChips: 0, endCents: 0, pokerNetCents: 0, pokerPlusLoanCents: 0,
             foodPaidCents: 0, foodShareCents: 0, foodNetCents: 0,
             diffAdjustCents: 0, pokerPlusLoanAdjustedCents: 0, finalNetCents: 0,
@@ -906,32 +903,30 @@
           if (stats[ex.paidById]) stats[ex.paidById].foodPaidCents += a;
           Object.entries(splitExpenseShares(ex)).forEach(([pid, share]) => { if (stats[pid]) stats[pid].foodShareCents += share; });
         });
-        let totalCountedChips = 0, countedPlayers = 0;
+        let totalCountedChips = 0;
         (game.players || []).forEach((p) => {
           const s = stats[p.id];
           s.buyinCents = chipsToCents(s.buyinChips, game.settings);
           s.loanNetChips = s.loanLentChips - s.loanBorrowedChips;
           s.loanNetCents = chipsToCents(s.loanNetChips, game.settings);
           s.foodNetCents = s.foodPaidCents - s.foodShareCents;
-          if (s.hasEndCount) {
-            s.endChips = Math.max(0, Math.round(Number(game.finalChips[p.id]) || 0));
-            s.endCents = chipsToCents(s.endChips, game.settings);
-            totalCountedChips += s.endChips;
-            countedPlayers++;
-          }
+          // A player who finishes with no chips needs no manual entry.
+          s.endChips = Math.max(0, Math.round(Number(game.finalChips?.[p.id]) || 0));
+          s.endCents = chipsToCents(s.endChips, game.settings);
+          totalCountedChips += s.endChips;
           s.pokerNetCents = s.endCents - s.buyinCents;
           s.pokerPlusLoanCents = s.pokerNetCents + s.loanNetCents;
         });
         const totalBuyinCents = chipsToCents(totalBuyinChips, game.settings);
         const totalCountedCents = chipsToCents(totalCountedChips, game.settings);
-        const allCounted = game.players.length > 0 && countedPlayers === game.players.length;
+        const cashoutStarted = game.players.length > 0 && (totalCountedChips > 0 || totalBuyinChips === 0);
         const list = game.players.map(p => stats[p.id]);
         const chipDiff = totalCountedChips - totalBuyinChips;
         const pokerSum = list.reduce((sum, p) => sum + p.pokerPlusLoanCents, 0);
         const foodSum = list.reduce((sum, p) => sum + p.foodNetCents, 0);
-        if (allCounted && !chipDiff && pokerSum && !game.distributeDiff) {
+        if (cashoutStarted && !chipDiff && pokerSum && !game.distributeDiff) {
           balanceChipRounding(list, game.settings);
-        } else if (game.distributeDiff && allCounted && pokerSum) {
+        } else if (game.distributeDiff && cashoutStarted && pokerSum) {
           // Preserve previously confirmed splits, including their paid transfer keys.
           const needed = -pokerSum, sign = needed < 0 ? -1 : 1, abs = Math.abs(needed);
           const base = Math.floor(abs / game.players.length), rem = abs - base * game.players.length;
@@ -946,7 +941,7 @@
           stats, list, foodSum,
           totalBuyinChips, totalBuyinCents, totalLoanChips, totalCountedChips, totalCountedCents, totalFoodCents,
           chipDiff, chipDiffCents: totalCountedCents - totalBuyinCents,
-          countedPlayers, allCounted,
+          cashoutStarted,
         };
       }
 
@@ -984,7 +979,7 @@
         const lines = [];
         lines.push(`♠️ ${game.title} (${game.date})`);
         lines.push(`Chips: ${formatChips(game.settings.chipsPerSet)} = ${formatMoney(game.settings.centsPerSet, cur)} · Pot: ${formatMoney(l.totalBuyinCents, cur)}${l.totalFoodCents > 0 ? ` · Food: ${formatMoney(l.totalFoodCents, cur)}` : ''}`);
-        if (l.allCounted && l.chipDiff !== 0) {
+        if (l.cashoutStarted && l.chipDiff !== 0) {
           lines.push(`⚠️ Chip difference: ${l.chipDiff > 0 ? '+' : ''}${formatChips(l.chipDiff)} (${formatSignedMoney(l.chipDiffCents, cur)})${game.distributeDiff ? ' [split evenly]' : ''}`);
         }
         lines.push('');
@@ -1241,6 +1236,8 @@
         setSyncText('Connecting...', 'c-warning');
         const roomRef = fb.mod.doc(fb.db, 'rooms', roomId);
         unsubRoom = fb.mod.onSnapshot(roomRef, (snap) => {
+          // Local writes are already reflected in the form. Replacing it closes the keyboard.
+          if (snap.metadata.hasPendingWrites) return;
           if (snap.exists()) {
             const d = snap.data();
             if (d.current) store.current = normalizeGame(d.current);
@@ -1357,12 +1354,13 @@
 
         const st = document.getElementById('kpi-status'), sub = document.getElementById('kpi-status-sub');
         if (!g.players.length) { st.className = 'text-sm fw-700 muted'; st.textContent = 'Add players'; sub.textContent = 'Ready to begin'; }
-        else if (!ledger.allCounted) { st.className = 'text-sm fw-700 c-primary'; st.textContent = ledger.countedPlayers ? 'Counting chips' : 'In progress'; sub.textContent = `${ledger.countedPlayers}/${g.players.length} counted`; }
+        else if (!ledger.cashoutStarted) { st.className = 'text-sm fw-700 c-primary'; st.textContent = 'In progress'; sub.textContent = 'Ready to count'; }
         else if (ledger.chipDiff === 0) { st.className = 'text-sm fw-700 c-success'; st.textContent = 'Balanced'; sub.textContent = `${formatChips(ledger.totalBuyinChips)} chips OK`; }
         else { st.className = 'text-sm fw-700 c-warning'; st.textContent = ledger.chipDiff < 0 ? 'Chips missing' : 'Extra chips'; sub.textContent = `${formatChips(Math.abs(ledger.chipDiff))} (${formatMoney(Math.abs(ledger.chipDiffCents))})`; }
       }
 
       function renderTabs() {
+        document.getElementById('cashout-total').classList.toggle('hidden', activeTab !== 'settle' || !store.current.players.length);
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
         ['table', 'food', 'settle', 'history'].forEach((n) => document.getElementById(`panel-${n}`).classList.toggle('hidden', n !== activeTab));
       }
@@ -1635,29 +1633,55 @@
         document.getElementById('food-per-person-preview').textContent = !n ? 'Select at least 1 player' : amt > 0 ? `${formatMoney(Math.round((amt * 100) / n))} each (${n} players)` : `Split evenly across ${n} players`;
       }
 
+      function selectChipCountOnTap(input) {
+        // Select on keyboard focus and again after a tap places the caret on mobile.
+        input.addEventListener('focus', () => input.select());
+        input.addEventListener('click', () => input.select());
+      }
+
       function renderSettleTab(ledger) {
         const g = store.current, editable = canEdit();
         const cl = document.getElementById('cashout-list');
         if (!g.players.length) cl.innerHTML = '<div class="empty">Add players to enter end-of-night chip counts.</div>';
         else {
           cl.innerHTML = '<div class="count-line text-xs muted"><span>Player</span><span>Chips left</span><span>Net</span></div>' +
-            ledger.list.map(p => `
+            ledger.list.map((p, i) => `
             <div class="count-line">
               <div>${person(p.id)}<span class="winner" aria-label="Top poker result" role="img" hidden>👑</span></div>
-              <input type="number" min="0" step="1" inputmode="numeric" class="input tabular"
-                aria-label="${esc(p.name)} chips left" data-end-chips="${esc(p.id)}" value="${p.hasEndCount ? p.endChips : ''}" placeholder="—" ${editable ? '' : 'disabled'} />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" class="input tabular"
+                enterkeyhint="${i === ledger.list.length - 1 ? 'done' : 'next'}"
+                aria-label="${esc(p.name)} chips left" data-end-chips="${esc(p.id)}" value="${p.endChips}" placeholder="0" ${editable ? '' : 'disabled'} />
               <span data-end-pl></span>
             </div>`).join('');
 
-          cl.querySelectorAll('[data-end-chips]').forEach((inp) => inp.addEventListener('input', () => {
-            const pid = inp.dataset.endChips, v = inp.value.trim();
-            g.distributeDiff = false;
-            if (v === '') delete g.finalChips[pid]; else g.finalChips[pid] = Math.max(0, Math.round(Number(v) || 0));
-            saveStore();
-            const nl = computeGameLedger(g);
-            renderHeaderAndKPIs(nl);
-            renderSettleDetails(nl);
-          }));
+          const inputs = cl.querySelectorAll('[data-end-chips]');
+          inputs.forEach((inp, i) => {
+            selectChipCountOnTap(inp);
+            inp.addEventListener('blur', () => { inp.value = String(Number(inp.value) || 0); });
+            inp.addEventListener('keydown', e => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (inputs[i + 1]) inputs[i + 1].focus();
+              else inp.blur();
+            });
+            inp.addEventListener('input', () => {
+              if (!canEdit()) return;
+              const pid = inp.dataset.endChips;
+              const digits = inp.value.replace(/[, ]/g, '');
+              if (!/^(?:[0-9]*|[0-9]{1,3}(?:[, ][0-9]{3})+)$/.test(inp.value) || !Number.isSafeInteger(Number(digits))) {
+                inp.value = String(g.finalChips[pid] || 0);
+                inp.select();
+                return;
+              }
+              if (digits !== inp.value) inp.value = digits;
+              g.distributeDiff = false;
+              g.finalChips[pid] = Number(digits);
+              saveStore();
+              const nl = computeGameLedger(g);
+              renderHeaderAndKPIs(nl);
+              renderSettleDetails(nl);
+            });
+          });
         }
         renderSettleDetails(ledger);
       }
@@ -1665,25 +1689,31 @@
       function renderSettleDetails(ledger) {
         const g = store.current, editable = canEdit();
         document.getElementById('settle-mode-combined').parentElement.classList.toggle('hidden', !g.expenses.length && g.settleMode === 'combined');
-        const ready = ledger.allCounted && !ledger.foodSum && (!ledger.chipDiff || g.distributeDiff);
-        const total = document.getElementById('cashout-total');
-        total.classList.toggle('hidden', !g.players.length);
-        total.innerHTML = `<span>Total chips: ${formatChips(ledger.totalCountedChips)} / ${formatChips(ledger.totalBuyinChips)}</span><span>Pot: ${esc(formatMoney(ledger.totalBuyinCents))}</span>`;
+        const ready = ledger.cashoutStarted && !ledger.foodSum && (!ledger.chipDiff || g.distributeDiff);
+        const remaining = document.getElementById('remaining-chips');
+        const count = Math.abs(ledger.chipDiff);
+        const unit = count === 1 ? 'chip' : 'chips';
+        remaining.textContent = ledger.chipDiff > 0
+          ? `${formatChips(count)} extra ${unit}`
+          : `${formatChips(count)} ${unit} remaining`;
+        remaining.className = ledger.chipDiff > 0 ? 'c-warning' : !ledger.chipDiff ? 'c-success' : 'c-primary';
+        document.getElementById('counted-chips').textContent = `${formatChips(ledger.totalCountedChips)} / ${formatChips(ledger.totalBuyinChips)} counted`;
+        document.getElementById('cashout-pot').textContent = `Pot: ${formatMoney(ledger.totalBuyinCents)}`;
         const best = Math.max(0, ...ledger.list.map(p => p.pokerPlusLoanAdjustedCents));
         // The last count can change everyone's share of a discrepancy.
         document.querySelectorAll('[data-end-pl]').forEach((out, i) => {
           const p = ledger.list[i], value = p.finalNetCents;
-          out.textContent = p.hasEndCount ? formatSignedMoney(value) : '—';
-          out.className = 'tabular fw-600 ' + (!p.hasEndCount || !value ? 'muted' : value > 0 ? 'c-success' : 'c-error');
+          out.textContent = formatSignedMoney(value);
+          out.className = 'tabular fw-600 ' + (!value ? 'muted' : value > 0 ? 'c-success' : 'c-error');
           out.parentElement.querySelector('.winner').hidden = !(ready && best > 0 && p.pokerPlusLoanAdjustedCents === best);
         });
         document.getElementById('transfers-container').parentElement.classList.toggle('hidden', !ready);
         document.getElementById('chart-card').parentElement.classList.toggle('hidden', !ready);
         const bn = document.getElementById('reconciliation-banner');
         if (!g.players.length) { bn.className = 'banner banner-info'; bn.textContent = 'Add players and buy-ins to see reconciliation.'; }
-        else if (!ledger.allCounted) {
+        else if (!ledger.cashoutStarted) {
           bn.className = 'banner banner-info';
-          bn.textContent = `${ledger.countedPlayers} of ${g.players.length} players counted`;
+          bn.textContent = 'Enter the stacks still in play. Leave anyone who finished with no chips at 0.';
         } else if (ledger.foodSum) {
           bn.className = 'banner banner-warning';
           bn.textContent = 'Food expenses do not balance. Check the payer and participants under Food.';
@@ -1728,7 +1758,7 @@
           <tr>
             <td class="fw-600">${esc(p.name)}</td>
             <td class="r tabular muted">${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})</td>
-            <td class="r tabular">${p.hasEndCount ? `${formatChips(p.endChips)} (${formatMoney(p.endCents)})` : '—'}</td>
+            <td class="r tabular">${formatChips(p.endChips)} (${formatMoney(p.endCents)})</td>
             <td class="r tabular ${cCls(p.pokerNetCents)}">${esc(formatSignedMoney(p.pokerNetCents) + adjustmentNote(p, ledger))}</td>
             <td class="r tabular ${cCls(p.loanNetCents)}">${formatSignedMoney(p.loanNetCents)}</td>
             <td class="r tabular ${cCls(p.foodNetCents)}">${formatSignedMoney(p.foodNetCents)}</td>
@@ -2194,6 +2224,7 @@
         window.scrollTo(0, 0);
       };
       fromSelect.onchange = toSelect.onchange = showParties;
+      selectChipCountOnTap(chipInput);
       document.getElementById('tx-chips-input').addEventListener('input', updateTxValuePreview);
       document.getElementById('chip-tx-form').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2226,8 +2257,14 @@
         saveStore(); renderAll();
       });
 
-      document.getElementById('fill-zeros-btn').addEventListener('click', () => { store.current.players.forEach((p) => { if (store.current.finalChips[p.id] === undefined || store.current.finalChips[p.id] === '') store.current.finalChips[p.id] = 0; }); saveStore(); renderAll(); });
-      document.getElementById('clear-counts-btn').addEventListener('click', () => { store.current.finalChips = {}; store.current.distributeDiff = false; saveStore(); renderAll(); });
+      document.getElementById('clear-counts-btn').addEventListener('click', () => {
+        if (!canEdit()) return;
+        openConfirm('Clear all counts?', 'Reset every final chip count to zero?', 'Clear counts', () => {
+          store.current.finalChips = {};
+          store.current.distributeDiff = false;
+          saveStore(); renderAll();
+        });
+      });
       document.getElementById('settle-mode-combined').addEventListener('click', () => { store.current.settleMode = 'combined'; saveStore(); renderSettleTab(computeGameLedger(store.current)); });
       document.getElementById('settle-mode-separate').addEventListener('click', () => { store.current.settleMode = 'separate'; saveStore(); renderSettleTab(computeGameLedger(store.current)); });
 

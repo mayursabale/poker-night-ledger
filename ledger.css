@@ -100,3 +100,22 @@ summary { cursor: pointer; padding-block: 10px; color: var(--muted); }
 #menu-btn.sync-error::after { content: ' !'; color: #ffac99; }
 #undo-last { font-size: 13px; margin-left: auto; }
 .toast { pointer-events: none; }
+
+/* Keep the running count pinned with the tabs while the player list scrolls. */
+#cashout-total {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+}
+#remaining-chips { font-size: 17px; }
+#cashout-pot { grid-column: 2; grid-row: 1 / 3; color: var(--text); font-weight: 600; }
+#cashout-list input { min-height: 48px; font-size: 18px; scroll-margin-block: 150px 18px; }
+#cashout-list input:focus { background: var(--surface); border-color: var(--primary); }

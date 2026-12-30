@@ -22,7 +22,7 @@ class CashOut(unittest.TestCase):
         cls.runtime.stop()
 
     def setUp(self):
-        self.page = self.browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
+        self.page = self.browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         self.page.set_default_timeout(3000)
         self.addCleanup(self.page.close)
         # Serve only local assets, with sync and email disabled.
@@ -74,6 +74,42 @@ class CashOut(unittest.TestCase):
             self.assertTrue(page.is_visible("#transfers-container"))
         last.fill("4000")
         self.assert_balanced()
+
+    def test_zero_defaults_tap_replacement_and_pinned_remainder(self):
+        self.load_game([None] * 10, [1000] * 10)
+        page = self.page
+        page.set_viewport_size({"width": 360, "height": 480})
+        counts = page.locator("[data-end-chips]")
+        self.assertEqual(counts.evaluate_all("inputs => inputs.map(i => i.value)"), ["0"] * 10)
+        self.assertEqual(page.locator("#fill-zeros-btn").count(), 0)
+        self.assertEqual(page.inner_text("#remaining-chips"), "10,000 chips remaining")
+        counts.first.tap()
+        page.keyboard.type("2500")
+        self.assertEqual(counts.first.input_value(), "2500")
+        self.assertEqual(page.inner_text("#remaining-chips"), "7,500 chips remaining")
+        counts.first.tap()
+        page.keyboard.type("5500")
+        self.assertEqual(counts.first.input_value(), "5500")
+        page.keyboard.press("Enter")
+        self.assertTrue(counts.nth(1).evaluate("e => e === document.activeElement"))
+        page.keyboard.press("Backspace")
+        page.keyboard.press("Enter")
+        self.assertEqual(counts.nth(1).input_value(), "0")
+        counts.last.tap()
+        page.keyboard.type("4500")
+        self.assertEqual(page.inner_text("#remaining-chips"), "0 chips remaining")
+        box = page.locator("#cashout-total").bounding_box()
+        self.assertGreaterEqual(box["y"], 0)
+        self.assertLessEqual(box["y"] + box["height"], counts.last.bounding_box()["y"])
+        self.assert_balanced()
+        counts.last.fill("4505")
+        self.assertEqual(page.inner_text("#remaining-chips"), "5 extra chips")
+        self.assertFalse(page.is_visible("#transfers-container"))
+        page.click("#clear-counts-btn")
+        page.click("#confirm-ok-btn")
+        self.assertEqual(page.inner_text("#remaining-chips"), "10,000 chips remaining")
+        page.click("[data-tab=table]")
+        self.assertFalse(page.is_visible("#cashout-total"))
 
     def test_fractional_rate_loans_and_expenses(self):
         self.load_game([0, 2, 7, 3], [3] * 4,
