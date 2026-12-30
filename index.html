@@ -224,6 +224,7 @@
     .gate-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .gate-card { max-width: 420px; width: 100%; }
   </style>
+  <link rel="stylesheet" href="ledger.css" />
 </head>
 <body>
 
@@ -255,163 +256,149 @@
   <!-- Main App -->
   <div id="app" class="container stack">
 
-    <!-- Status / Mode Notice -->
-    <div id="mode-banner" class="banner banner-info between">
-      <div class="row-wrap" style="gap:6px;">
-        <span id="mode-pill" class="pill"><span class="dot"></span>Local Mode</span>
-        <span id="mode-desc" class="text-xs">Not connected to Firebase yet — changes stay in this browser.</span>
+    <header class="night-bar">
+      <div id="brand-chip" aria-hidden="true"></div>
+      <div class="min-w-0">
+        <div id="night-name"></div>
+        <div id="night-meta"></div>
       </div>
-      <div class="row-wrap" style="gap:6px;">
-        <button id="toggle-readonly-preview" type="button" class="btn btn-sm hidden">Preview Viewer Mode</button>
-        <button id="auth-btn" type="button" class="btn btn-sm btn-primary hidden">Sign in as Admin</button>
-        <button id="copy-room-link-btn" type="button" class="btn btn-sm">Copy Private Link</button>
-        <button id="theme-toggle-btn" type="button" class="btn btn-sm" title="Switch light/dark theme">Theme</button>
+      <button id="theme-toggle-btn" aria-label="Switch theme"></button>
+      <button id="menu-btn" aria-expanded="false" aria-controls="night-options" aria-label="Game menu">•••</button>
+    </header>
+    <div id="night-options" class="stack hidden">
+      <!-- Status / Mode Notice -->
+      <div id="mode-banner" class="banner banner-info between">
+        <div class="row-wrap" style="gap:6px;">
+          <span id="mode-pill" class="pill"><span class="dot"></span>Local Mode</span>
+          <span id="mode-desc" class="text-xs">Not connected to Firebase yet — changes stay in this browser.</span>
+        </div>
+        <div class="row-wrap" style="gap:6px;">
+          <button id="toggle-readonly-preview" type="button" class="btn btn-sm hidden">Preview Viewer Mode</button>
+          <button id="auth-btn" type="button" class="btn btn-sm btn-primary hidden">Sign in as Admin</button>
+          <button id="copy-room-link-btn" type="button" class="btn btn-sm">Copy Private Link</button>
+        </div>
       </div>
+
+      <!-- Header -->
+      <header class="card">
+        <div class="header-top">
+          <div class="row min-w-0" style="align-items:flex-start; gap:12px;">
+            <div class="logo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+            </div>
+            <div class="min-w-0" style="flex:1;">
+              <div class="row-wrap" style="gap:8px;">
+                <input id="game-title-input" class="title-input" type="text" aria-label="Game title" placeholder="Monthly Poker Night" />
+                <button id="open-settings-btn" type="button" class="pill tabular" title="Edit chip set size, price, and currency">
+                  <span class="dot c-primary"></span>
+                  <span id="rate-pill-text">1,000 chips = $5.00</span>
+                </button>
+              </div>
+              <div class="row-wrap text-xs muted" style="margin-top:4px; gap:12px;">
+                <label class="row" style="gap:5px;">Date: <input id="game-date-input" type="date" style="background:transparent;border:none;color:var(--muted);font-size:12px;cursor:pointer;" /></label>
+                <span id="retention-pill">Kept 6 months (180 days)</span>
+                <span id="sync-indicator"><span class="dot c-success"></span> Saved</span>
+              </div>
+            </div>
+          </div>
+          <div class="row-wrap">
+            <button id="demo-btn" type="button" class="btn admin-only">Load Example</button>
+            <button id="save-history-btn" type="button" class="btn admin-only">Save Night</button>
+            <button id="new-game-btn" type="button" class="btn btn-primary admin-only">New Game</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="subcard">
+            <div class="text-xs muted">Players</div>
+            <div id="kpi-players" class="kpi-val tabular">0</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs muted">Chips in play</div>
+            <div id="kpi-chips" class="kpi-val tabular">0</div>
+            <div id="kpi-chips-value" class="text-xs muted tabular">$0.00 pot</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs muted">Food &amp; Drinks</div>
+            <div id="kpi-food" class="kpi-val tabular">$0.00</div>
+            <div id="kpi-food-count" class="text-xs muted tabular">0 items</div>
+          </div>
+          <div class="subcard">
+            <div class="text-xs muted">Table Status</div>
+            <div id="kpi-status" class="text-sm fw-700" style="margin-top:4px;">Add players</div>
+            <div id="kpi-status-sub" class="text-xs muted tabular">—</div>
+          </div>
+        </div>
+      </header>
     </div>
 
-    <!-- Header -->
-    <header class="card">
-      <div class="header-top">
-        <div class="row min-w-0" style="align-items:flex-start; gap:12px;">
-          <div class="logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
-          </div>
-          <div class="min-w-0" style="flex:1;">
-            <div class="row-wrap" style="gap:8px;">
-              <input id="game-title-input" class="title-input" type="text" aria-label="Game title" placeholder="Monthly Poker Night" />
-              <button id="open-settings-btn" type="button" class="pill tabular" title="Edit chip set size, price, and currency">
-                <span class="dot c-primary"></span>
-                <span id="rate-pill-text">1,000 chips = $5.00</span>
-              </button>
-            </div>
-            <div class="row-wrap text-xs muted" style="margin-top:4px; gap:12px;">
-              <label class="row" style="gap:5px;">Date: <input id="game-date-input" type="date" style="background:transparent;border:none;color:var(--muted);font-size:12px;cursor:pointer;" /></label>
-              <span id="retention-pill">Kept 6 months (180 days)</span>
-              <span id="sync-indicator"><span class="dot c-success"></span> Saved</span>
-            </div>
-          </div>
-        </div>
-        <div class="row-wrap">
-          <button id="demo-btn" type="button" class="btn admin-only">Load Example</button>
-          <button id="save-history-btn" type="button" class="btn admin-only">Save Night</button>
-          <button id="new-game-btn" type="button" class="btn btn-primary admin-only">New Game</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="subcard">
-          <div class="text-xs muted">Players</div>
-          <div id="kpi-players" class="kpi-val tabular">0</div>
-        </div>
-        <div class="subcard">
-          <div class="text-xs muted">Bank Chips Out</div>
-          <div id="kpi-chips" class="kpi-val tabular">0</div>
-          <div id="kpi-chips-value" class="text-xs muted tabular">$0.00 pot</div>
-        </div>
-        <div class="subcard">
-          <div class="text-xs muted">Food &amp; Drinks</div>
-          <div id="kpi-food" class="kpi-val tabular">$0.00</div>
-          <div id="kpi-food-count" class="text-xs muted tabular">0 items</div>
-        </div>
-        <div class="subcard">
-          <div class="text-xs muted">Table Status</div>
-          <div id="kpi-status" class="text-sm fw-700" style="margin-top:4px;">Add players</div>
-          <div id="kpi-status-sub" class="text-xs muted tabular">—</div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Tabs -->
     <nav class="tabs-wrap" aria-label="Ledger tabs">
       <div class="tabs">
-        <button data-tab="table" type="button" class="tab-btn active">Table &amp; Chips</button>
-        <button data-tab="food" type="button" class="tab-btn">Food &amp; Drinks</button>
-        <button data-tab="settle" type="button" class="tab-btn">Cash Out &amp; Settle</button>
-        <button data-tab="history" type="button" class="tab-btn">History (6 mo)</button>
+        <button data-tab="table" type="button" class="tab-btn active">Chips</button>
+        <button data-tab="food" type="button" class="tab-btn">Food</button>
+        <button data-tab="settle" type="button" class="tab-btn">Cash out</button>
+        <button data-tab="history" type="button" class="tab-btn">History</button>
       </div>
     </nav>
 
     <!-- TAB 1: TABLE & CHIPS -->
     <section id="panel-table" class="stack">
-      <div class="card stack">
-        <div class="between">
-          <div>
-            <h2>Players</h2>
-            <p class="desc">Add names and optional email IDs (used for one-tap emailing/resending results).</p>
+      <details class="card" id="roster">
+        <summary><strong id="player-count-badge"></strong><span id="roster-action"></span></summary>
+        <div class="stack">
+          <form id="add-player-form" class="row admin-only">
+            <input id="new-player-name" class="input" required maxlength="28" placeholder="Player name" aria-label="Player name" />
+            <button class="btn btn-primary" type="submit">Add player</button>
+          </form>
+          <div id="regulars-row" class="row-wrap admin-only hidden">
+            <span class="text-xs muted">Regulars:</span>
+            <div id="regulars-list" class="row-wrap" style="gap:6px;"></div>
           </div>
-          <span id="player-count-badge" class="pill tabular">0 players</span>
-        </div>
 
-        <form id="add-player-form" class="grid-form admin-only">
-          <div class="span-5"><input id="new-player-name" class="input" type="text" maxlength="28" placeholder="Player name (e.g. Alex)" /></div>
-          <div class="span-5"><input id="new-player-email" class="input" type="email" maxlength="80" placeholder="Email ID (optional, for results)" /></div>
-          <div class="span-2"><button type="submit" class="btn btn-primary" style="width:100%; height:100%;">Add Player</button></div>
-        </form>
-
-        <div id="regulars-row" class="row-wrap admin-only hidden">
-          <span class="text-xs muted">Regulars:</span>
-          <div id="regulars-list" class="row-wrap" style="gap:6px;"></div>
+          <div id="players-empty" class="muted">Add everyone playing tonight.</div>
+          <button id="deal-btn" class="btn btn-primary"></button>
+          <div id="players-grid"></div>
         </div>
+      </details>
 
-        <div id="players-empty" class="empty stack" style="align-items:center;">
-          <div>No players added yet.</div>
-          <button id="empty-demo-btn" type="button" class="btn admin-only">Load Example Night (5 players, loans &amp; pizza)</button>
-        </div>
-        <div id="players-grid" class="grid-players"></div>
-      </div>
-
-      <div id="chip-entry-card" class="card stack admin-only">
-        <div class="between">
-          <div>
-            <h2>Record Chips</h2>
-            <p class="desc">Purchase a set from the bank or record chips lent between two players.</p>
-          </div>
-          <div class="seg">
-            <button id="mode-buyin-btn" type="button" class="active">Buy from Bank</button>
-            <button id="mode-loan-btn" type="button">Lend (Player → Player)</button>
-          </div>
-        </div>
-        <div id="tx-mode-helper" class="banner banner-info text-xs"></div>
-        <form id="chip-tx-form" class="stack" style="gap:10px;">
-          <div class="grid-form">
-            <div id="tx-from-wrap" class="field span-4">
-              <label id="tx-from-label" for="tx-from-select">Player</label>
-              <select id="tx-from-select" class="select"></select>
+      <div class="card stack" id="chip-sheet">
+        <form id="chip-tx-form" class="stack admin-only">
+          <div class="tx-fields">
+            <div class="field">
+              <label for="tx-from-select">From</label>
+              <select id="tx-from-select" class="select" required></select>
             </div>
-            <div id="tx-to-wrap" class="field span-3 hidden">
-              <label for="tx-to-select">To Borrower</label>
-              <select id="tx-to-select" class="select"></select>
+            <div class="field">
+              <label for="tx-to-select">To</label>
+              <select id="tx-to-select" class="select" required></select>
             </div>
-            <div id="tx-chips-wrap" class="field span-4">
+            <div class="field">
               <label for="tx-chips-input">Chips</label>
-              <div class="input-wrap">
-                <input id="tx-chips-input" class="input tabular pr-suffix" type="number" min="1" step="1" inputmode="numeric" />
-                <span id="tx-value-preview" class="input-suffix tabular">$5.00</span>
-              </div>
-            </div>
-            <div id="tx-note-wrap" class="field span-4">
-              <label for="tx-note-input">Note (optional)</label>
-              <input id="tx-note-input" class="input" type="text" maxlength="40" placeholder="e.g. Rebuy #2" />
+              <input id="tx-chips-input" class="input tabular" type="number" min="1" step="1" inputmode="numeric" required />
             </div>
           </div>
-          <div class="between">
-            <div id="chip-presets" class="row-wrap" style="gap:6px;"></div>
-            <button id="tx-submit-btn" type="submit" class="btn btn-primary">Add Buy-in</button>
-          </div>
-          <div id="tx-error" class="text-xs c-error fw-500 hidden"></div>
+          <div id="tx-parties" class="line-pair"></div>
+          <button id="tx-submit-btn" type="submit" class="btn btn-primary">Record loan</button>
+          <details>
+            <summary>Note &amp; presets <span id="tx-value-preview" class="tabular"></span></summary>
+            <div id="chip-presets" class="row-wrap"></div>
+            <input id="tx-note-input" class="input" maxlength="40" placeholder="Optional note" aria-label="Transaction note" />
+          </details>
         </form>
-      </div>
-
-      <div class="card stack">
         <div class="between">
-          <h2>Chip Activity Log</h2>
-          <div class="row" style="gap:6px;">
-            <button data-log-filter="all" type="button" class="btn btn-sm log-filter-btn">All</button>
-            <button data-log-filter="buyin" type="button" class="btn btn-sm log-filter-btn">Buy-ins</button>
-            <button data-log-filter="loan" type="button" class="btn btn-sm log-filter-btn">Loans</button>
-          </div>
+          <h2>Chip log</h2>
+          <button id="undo-last" class="btn-ghost hidden">Undo last</button>
+          <select id="log-filter" aria-label="Filter chip log">
+            <option value="all">All entries</option>
+            <option value="loan">Loans</option>
+            <option value="buyin">Board</option>
+          </select>
         </div>
-        <div id="tx-log-list" class="stack" style="gap:8px;"></div>
+        <div id="tx-log-list" class="tabular"></div>
+        <div class="between">
+          <span id="chips-in-play" class="muted tabular" aria-live="polite"></span>
+          <button class="btn btn-primary" id="cash-out">Cash out →</button>
+        </div>
       </div>
     </section>
 
@@ -473,15 +460,15 @@
       <div class="card stack">
         <div class="between">
           <div>
-            <h2>End-of-Night Chip Count</h2>
-            <p class="desc">Enter final chip counts. Leave blank if still counting, or tap Bust (0).</p>
+            <h2>Final chips</h2>
+            <p class="desc">Net includes loans and food. Leave uncounted stacks blank.</p>
           </div>
           <div class="row-wrap admin-only" style="gap:6px;">
             <button id="fill-zeros-btn" type="button" class="btn btn-sm">Set blank to 0</button>
             <button id="clear-counts-btn" type="button" class="btn btn-sm">Clear counts</button>
           </div>
         </div>
-        <div id="cashout-list" class="stack" style="gap:8px;"></div>
+        <div id="cashout-list"></div>
         <div id="reconciliation-banner" class="banner"></div>
       </div>
 
@@ -489,7 +476,6 @@
         <div class="between">
           <div>
             <h2>Who Pays Whom</h2>
-            <p class="desc">Automatically minimized to the fewest possible transfers.</p>
           </div>
           <div class="seg">
             <button id="settle-mode-combined" type="button" class="active">Combined</button>
@@ -500,14 +486,15 @@
 
         <!-- Email & Share Actions -->
         <div class="row-wrap" style="padding-top:12px; border-top:1px solid var(--border-soft);">
-          <button id="email-results-btn" type="button" class="btn btn-primary btn-lg">Send / Resend Results to Email</button>
+          <button id="email-results-btn" type="button" class="admin-only btn btn-primary btn-lg">Send / Resend Results to Email</button>
           <button id="copy-summary-btn" type="button" class="btn btn-lg">Copy for Group Chat</button>
           <button id="toggle-preview-btn" type="button" class="btn">Preview Text</button>
         </div>
         <div id="current-email-log" class="text-xs muted"></div>
         <pre id="summary-text-preview" class="preview hidden"></pre>
       </div>
-
+      <details class="stack">
+        <summary>Chart &amp; detailed results</summary>
       <div id="chart-card" class="card stack">
         <div class="between">
           <div>
@@ -529,7 +516,7 @@
             <thead>
               <tr>
                 <th>Player</th>
-                <th class="r">Bank Buy-in</th>
+                <th class="r">Board chips</th>
                 <th class="r">End Chips</th>
                 <th class="r">Poker P/L</th>
                 <th class="r">Loans Net</th>
@@ -542,6 +529,7 @@
         </div>
         <div id="breakdown-cards" class="mobile-only"></div>
       </div>
+      </details>
     </section>
 
     <!-- TAB 4: HISTORY -->
@@ -672,13 +660,17 @@
         <h3 id="pe-modal-title">Player Email</h3>
         <button id="close-pe-btn" type="button" class="btn-ghost">✕</button>
       </div>
+      <div>
+        <h3>Choose a poker chip</h3>
+        <div id="avatar-picker"></div>
+      </div>
       <div class="field">
         <label for="pe-email-input">Email ID for sending/resending results</label>
         <input id="pe-email-input" class="input" type="email" placeholder="name@gmail.com" />
       </div>
       <div class="row" style="justify-content:flex-end;">
         <button id="cancel-pe-btn" type="button" class="btn">Cancel</button>
-        <button id="save-pe-btn" type="button" class="btn btn-primary">Save Email</button>
+        <button id="save-pe-btn" type="button" class="btn btn-primary">Save</button>
       </div>
     </div>
   </div>
@@ -764,7 +756,7 @@
           createdAtMs: now,
           expiresAtMs: now + RETENTION_MS,
           settings: { chipsPerSet: 1000, centsPerSet: 500, currency: '$' },
-          players: keepPlayers.map((p) => ({ id: uid('p'), name: p.name, email: p.email || '' })),
+          players: keepPlayers.map((p) => ({ id: uid('p'), name: p.name, email: p.email || '', avatar: p.avatar })),
           buyins: [],
           loans: [],
           expenses: [],
@@ -780,8 +772,6 @@
       let roomId = new URLSearchParams(window.location.search).get('room') || '';
       let store = { current: createEmptyGame(), history: [], regulars: [] };
       let activeTab = 'table';
-      let txMode = 'buyin';
-      let logFilter = 'all';
       let selectedSplitIds = new Set();
       let previewReadOnly = false;
       let currentUser = null;
@@ -808,7 +798,7 @@
       }
       applyTheme(localStorage.getItem(THEME_KEY));
       document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme');
+        const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         const next = cur === 'dark' ? 'light' : 'dark';
         localStorage.setItem(THEME_KEY, next);
         applyTheme(next);
@@ -949,7 +939,7 @@
           debtors.sort((a, b) => b.amount - a.amount);
           creditors.sort((a, b) => b.amount - a.amount);
           const d = debtors[0], c = creditors[0], amt = Math.min(d.amount, c.amount);
-          if (amt > 0) transfers.push({ key: `${scope}:${d.id}->${c.id}:${amt}`, fromName: d.name, toName: c.name, amountCents: amt });
+          if (amt > 0) transfers.push({ key: `${scope}:${d.id}->${c.id}:${amt}`, fromId: d.id, toId: c.id, fromName: d.name, toName: c.name, amountCents: amt });
           d.amount -= amt; c.amount -= amt;
           if (d.amount <= 0) debtors.shift();
           if (c.amount <= 0) creditors.shift();
@@ -1089,6 +1079,7 @@
       }
 
       function setSyncText(label, cls = 'c-success') {
+        document.getElementById('menu-btn').classList.toggle('sync-error', cls === 'c-error');
         document.getElementById('sync-indicator').innerHTML = `<span class="dot ${cls}"></span> ${esc(label)}`;
       }
 
@@ -1278,7 +1269,7 @@
           pill.innerHTML = `<span class="dot"></span>${previewReadOnly ? 'Viewer Preview (Read-Only)' : 'Local Mode'}`;
           desc.textContent = previewReadOnly
             ? 'Previewing how friends see the app with edit controls locked.'
-            : 'Add Firebase details in config.js for live online sync & Admin Google login.';
+            : 'Games are saved in this browser only.';
           authBtn.classList.add('hidden');
           previewBtn.classList.remove('hidden');
           previewBtn.textContent = previewReadOnly ? 'Back to Admin Mode' : 'Preview Viewer Mode';
@@ -1346,9 +1337,86 @@
         ['table', 'food', 'settle', 'history'].forEach((n) => document.getElementById(`panel-${n}`).classList.toggle('hidden', n !== activeTab));
       }
 
+
+      // Persist the chip number, not rendered artwork. Older games only have names.
+      const chipColors = ['#096b69','#34599a','#923853','#65439a','#955218','#257051',
+        '#415072','#9b426c','#2e6784','#795333','#4a548d','#80443a'];
+      const suits = ['♠','♦','♣','♥'];
+      const chipCount = chipColors.length * suits.length;
+      const validChip = n => Number.isInteger(n) && n >= 0 && n < chipCount;
+      function chipIcon(n) {
+        const color = chipColors[n % chipColors.length];
+        const suit = suits[(n + Math.floor(n / chipColors.length)) % suits.length];
+        return `<svg class="poker-chip" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="17" fill="${color}"/>
+          <circle cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4 7.78"/>
+          <circle cx="18" cy="18" r="11.5" fill="none" stroke="#ffffffaa"/>
+          <text x="18" y="24" text-anchor="middle" fill="#fff" font-family="Georgia,serif" font-size="18">${suit}︎</text>
+        </svg>`;
+      }
+      document.getElementById('brand-chip').innerHTML = chipIcon(0);
+
+      function assignChips(players) {
+        const used = new Set(players.map(p => p.avatar).filter(validChip));
+        const reserved = new Set(store.regulars.map(r => r.avatar).filter(validChip));
+        for (const p of players) {
+          if (validChip(p.avatar)) continue;
+          const name = p.name.toLowerCase();
+          const saved = store.regulars.find(r => r.name?.toLowerCase() === name)?.avatar;
+          let n = validChip(saved) ? saved : Array.from(name).reduce((v,c) => (v * 31 + c.codePointAt(0)) % chipCount, 0);
+          // Leave returning players' chips available even when the seating order changes.
+          const unavailable = new Set(used);
+          if (!validChip(saved)) reserved.forEach(v => unavailable.add(v));
+          const blocked = unavailable.size < chipCount ? unavailable : used;
+          for (let i = 0; i < chipCount && blocked.has(n); i++) n = (n + 1) % chipCount;
+          p.avatar = n;
+          used.add(n);
+        }
+      }
+      function person(id) {
+        const p = store.current.players.find(p => p.id === id);
+        if (!p) return 'Unknown';
+        return `<span class="person">${chipIcon(p.avatar)}<span>${esc(p.name)}</span></span>`;
+      }
+
+      const fromSelect = document.getElementById('tx-from-select');
+      const toSelect = document.getElementById('tx-to-select');
+      const chipInput = document.getElementById('tx-chips-input');
+      const roster = document.getElementById('roster');
+      let tableGameId;
+      function showParties() {
+        const from = fromSelect.value, to = toSelect.value;
+        const ready = from && to && from !== to;
+        document.getElementById('tx-parties').innerHTML = ready
+          ? `${from === 'board' ? 'Board' : person(from)}<span>→</span>${person(to)}` : '';
+        const button = document.getElementById('tx-submit-btn');
+        button.disabled = !ready;
+        button.textContent = from && from === to ? 'Choose different players'
+          : from === 'board' ? 'Record chips from board' : 'Record loan';
+      }
+
       function renderTableTab(ledger) {
         const g = store.current, editable = canEdit();
-        document.getElementById('player-count-badge').textContent = `${g.players.length} player${g.players.length === 1 ? '' : 's'}`;
+        const count = g.players.length;
+        const fresh = !g.buyins.length && !g.loans.length;
+        const newGame = tableGameId !== g.id;
+        if (newGame || !count) roster.open = !count || fresh;
+        if (newGame) {
+          tableGameId = g.id;
+          document.getElementById('chip-tx-form').reset();
+          document.getElementById('add-player-form').reset();
+          document.getElementById('log-filter').value = 'all';
+        }
+        const countLabel = count + (count === 1 ? ' player' : ' players');
+        document.getElementById('player-count-badge').textContent = countLabel;
+        document.getElementById('roster-action').textContent = editable ? 'Add or edit' : 'View players';
+        document.getElementById('night-name').textContent = g.title || 'Poker night';
+        document.getElementById('night-meta').textContent = `${formatChips(g.settings.chipsPerSet)} chips = ${formatMoney(g.settings.centsPerSet)} · ${editable ? (FIREBASE_ENABLED ? 'Admin' : 'Local') : 'View only'}`;
+        document.getElementById('chip-sheet').classList.toggle('hidden', !count);
+        document.getElementById('chips-in-play').textContent = formatChips(ledger.totalBuyinChips) + ' chips in play';
+        const deal = document.getElementById('deal-btn');
+        deal.classList.toggle('hidden', !editable || !fresh || !count);
+        deal.textContent = `Deal ${formatChips(g.settings.chipsPerSet)} chips each to ${countLabel}`;
 
         const activeNames = new Set(g.players.map((p) => p.name.toLowerCase()));
         const availReg = store.regulars.filter((r) => !activeNames.has((typeof r === 'string' ? r : r.name).toLowerCase()));
@@ -1367,52 +1435,27 @@
         if (!g.players.length) { empty.classList.remove('hidden'); grid.innerHTML = ''; }
         else {
           empty.classList.add('hidden');
-          grid.innerHTML = ledger.list.map((p) => `
-            <div class="subcard stack" style="gap:8px;">
-              <div class="between" style="align-items:flex-start;flex-wrap:nowrap;">
-                <div class="min-w-0">
-                  <div class="fw-600 text-sm truncate">${esc(p.name)}</div>
-                  <div class="text-xs muted tabular">Bank: ${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})</div>
-                  <div class="text-xs muted truncate">${p.email ? esc(p.email) : 'No email saved'}</div>
-                </div>
-                ${editable ? `<button type="button" class="btn-ghost text-xs" data-remove-player="${esc(p.id)}" title="Remove">✕</button>` : ''}
+          grid.innerHTML = ledger.list.map(p => `
+            <div class="player-row">
+              <div class="min-w-0">
+                ${person(p.id)}
+                <div class="text-xs muted" ${fresh ? 'hidden' : ''}>Board ${formatChips(p.buyinChips)}${p.loanNetChips ? ' · ' + (p.loanNetChips > 0 ? 'Lent ' : 'Borrowed ') + formatChips(Math.abs(p.loanNetChips)) + ' net' : ''}</div>
               </div>
-              <div class="between" style="padding-top:8px;border-top:1px solid var(--border-soft);">
-                <span class="text-xs tabular ${p.loanNetChips > 0 ? 'c-success' : p.loanNetChips < 0 ? 'c-warning' : 'muted'}">
-                  ${p.loanNetChips > 0 ? `Lent +${formatChips(p.loanNetChips)}` : p.loanNetChips < 0 ? `Owed ${formatChips(p.loanNetChips)}` : 'No loans'}
-                </span>
-                ${editable ? `
-                  <div class="row" style="gap:4px;">
-                    <button type="button" class="btn btn-sm" data-edit-email="${esc(p.id)}" title="Edit email">Email</button>
-                    <button type="button" class="btn btn-sm tabular" data-quick-buyin="${esc(p.id)}">+${formatChips(g.settings.chipsPerSet)}</button>
-                  </div>` : ''}
-              </div>
+              ${editable ? `<button class="btn" data-edit-email="${esc(p.id)}" aria-label="Edit avatar or email for ${esc(p.name)}">Edit</button>
+              <button class="btn-ghost" data-remove-player="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}
             </div>`).join('');
-          grid.querySelectorAll('[data-remove-player]').forEach((b) => b.addEventListener('click', () => removePlayer(b.dataset.removePlayer)));
-          grid.querySelectorAll('[data-quick-buyin]').forEach((b) => b.addEventListener('click', () => quickBuyin(b.dataset.quickBuyin)));
-          grid.querySelectorAll('[data-edit-email]').forEach((b) => b.addEventListener('click', () => openPlayerEmailModal(b.dataset.editEmail)));
+          grid.querySelectorAll('[data-remove-player]').forEach(b => b.onclick = () => removePlayer(b.dataset.removePlayer));
+          grid.querySelectorAll('[data-edit-email]').forEach(b => b.onclick = () => openPlayerEmailModal(b.dataset.editEmail));
         }
 
-        // Chip entry form
-        document.getElementById('mode-buyin-btn').classList.toggle('active', txMode === 'buyin');
-        document.getElementById('mode-loan-btn').classList.toggle('active', txMode === 'loan');
-        document.getElementById('tx-mode-helper').textContent = txMode === 'buyin'
-          ? 'Bank Buy-in: adds new chips to the table from the box. The player owes the pot their buy-in value at cash-out.'
-          : 'Chip Loan (Player → Player): lender hands chips from their own stack to borrower. Total table chips stay unchanged, and borrower owes lender directly.';
-        document.getElementById('tx-from-label').textContent = txMode === 'buyin' ? 'Player' : 'Lender (gives chips)';
-        document.getElementById('tx-from-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
-        document.getElementById('tx-to-wrap').className = txMode === 'buyin' ? 'field span-3 hidden' : 'field span-3';
-        document.getElementById('tx-chips-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
-        document.getElementById('tx-note-wrap').className = txMode === 'buyin' ? 'field span-4' : 'field span-3';
-        document.getElementById('tx-submit-btn').textContent = txMode === 'buyin' ? 'Add Buy-in' : 'Record Loan';
-
-        const fs = document.getElementById('tx-from-select'), ts = document.getElementById('tx-to-select');
-        const pf = fs.value, pt = ts.value;
-        const opts = g.players.length ? g.players.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('') : '<option value="">Add players first</option>';
-        fs.innerHTML = opts; ts.innerHTML = opts;
-        if (g.players.some((p) => p.id === pf)) fs.value = pf;
-        if (g.players.some((p) => p.id === pt)) ts.value = pt; else if (g.players.length > 1) ts.value = g.players[1].id;
-        const ci = document.getElementById('tx-chips-input');
+        const opts = '<option value="">Select</option>' + g.players.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+        const from = fromSelect.value, to = toSelect.value;
+        fromSelect.innerHTML = opts + '<optgroup label="Extra chips"><option value="board">Board</option></optgroup>';
+        toSelect.innerHTML = opts;
+        if (!newGame && (from === 'board' || g.players.some(p => p.id === from))) fromSelect.value = from;
+        if (!newGame && g.players.some(p => p.id === to)) toSelect.value = to;
+        showParties();
+        const ci = chipInput;
         if (!ci.value) ci.value = g.settings.chipsPerSet;
         updateTxValuePreview();
 
@@ -1424,43 +1467,47 @@
         ].map((pr) => `<button type="button" class="btn btn-sm tabular" data-preset="${pr.chips}">${pr.label}</button>`).join('');
         document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { ci.value = b.dataset.preset; updateTxValuePreview(); }));
 
-        document.querySelectorAll('.log-filter-btn').forEach((b) => {
-          b.className = 'btn btn-sm log-filter-btn ' + (b.dataset.logFilter === logFilter ? 'btn-primary' : '');
-        });
-
+        const filter = document.getElementById('log-filter').value;
         const combined = [];
-        if (logFilter !== 'loan') g.buyins.forEach((b) => combined.push({ type: 'buyin', item: b }));
-        if (logFilter !== 'buyin') g.loans.forEach((l) => combined.push({ type: 'loan', item: l }));
-        combined.sort((a, b) => (b.item.ts || 0) - (a.item.ts || 0));
-        const logEl = document.getElementById('tx-log-list');
-        if (!combined.length) logEl.innerHTML = '<div class="empty">No chip transactions recorded yet.</div>';
-        else {
-          logEl.innerHTML = combined.map(({ type, item }) => {
-            const tm = item.ts ? new Date(item.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-            const who = type === 'buyin'
-              ? `${esc(playerName(g, item.playerId))} <span class="muted">bought from bank</span>`
-              : `${esc(playerName(g, item.fromId))} <span class="muted">lent to</span> ${esc(playerName(g, item.toId))}`;
-            return `
-              <div class="subcard between" style="flex-wrap:nowrap;">
-                <div class="row min-w-0">
-                  <span class="pill ${type === 'loan' ? 'pill-warning' : ''}">${type === 'buyin' ? 'Buy-in' : 'Loan'}</span>
-                  <div class="min-w-0">
-                    <div class="text-sm fw-500 truncate">${who}</div>
-                    <div class="text-xs muted truncate">${item.note ? esc(item.note) + ' · ' : ''}${tm}</div>
-                  </div>
-                </div>
-                <div class="row" style="flex-shrink:0;">
-                  <div style="text-align:right;" class="tabular">
-                    <div class="text-sm fw-600">${formatChips(item.chips)}</div>
-                    <div class="text-xs muted">${formatMoney(chipsToCents(item.chips))}</div>
-                  </div>
-                  ${editable ? `<button type="button" class="btn-ghost text-xs" data-del-${type}="${esc(item.id)}">Delete</button>` : ''}
-                </div>
-              </div>`;
-          }).join('');
-          logEl.querySelectorAll('[data-del-buyin]').forEach((b) => b.addEventListener('click', () => { g.buyins = g.buyins.filter((x) => x.id !== b.dataset.delBuyin); saveStore(); renderAll(); }));
-          logEl.querySelectorAll('[data-del-loan]').forEach((b) => b.addEventListener('click', () => { g.loans = g.loans.filter((x) => x.id !== b.dataset.delLoan); saveStore(); renderAll(); }));
-        }
+        if (filter !== 'loan') g.buyins.forEach(item => combined.push({ board: true, item }));
+        if (filter !== 'buyin') g.loans.forEach(item => combined.push({ board: false, item }));
+        combined.sort((a,b) => b.item.ts - a.item.ts);
+        const undo = document.getElementById('undo-last');
+        const last = combined.find(x => !x.item.opening);
+        undo.classList.toggle('hidden', !editable || !last || filter !== 'all');
+        undo.onclick = () => {
+          if (!canEdit() || !last || store.current !== g) return;
+          const key = last.board ? 'buyins' : 'loans';
+          g[key] = g[key].filter(x => x !== last.item);
+          saveStore(); renderAll();
+        };
+        const log = document.getElementById('tx-log-list');
+        log.innerHTML = combined.length ? `<div class="log-line muted text-xs"><span>From</span><span></span><span>To</span><span>Chips</span></div>`
+          : '<div class="muted">No entries yet.</div>';
+        const entry = ({ board, item }) => `
+          <details class="entry">
+            <summary class="log-line">
+              ${board ? '<span class="muted">Board</span>' : person(item.fromId)}
+              <span class="c-primary">→</span>
+              ${person(board ? item.playerId : item.toId)}
+              <strong>${formatChips(item.chips)}</strong>
+            </summary>
+            <div class="between text-sm muted">
+              <span>${item.ts ? new Date(item.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''} · ${formatMoney(chipsToCents(item.chips))} ${esc(item.note)}</span>
+              ${editable ? `<button class="btn" data-delete="${esc(item.id)}" data-list="${board ? 'buyins' : 'loans'}">Delete</button>` : ''}
+            </div>
+          </details>`;
+        const initial = combined.filter(x => x.board && x.item.opening);
+        log.insertAdjacentHTML('beforeend', combined.filter(x => !x.item.opening).map(entry).join(''));
+        if (initial.length) log.insertAdjacentHTML('beforeend', `<details><summary>Starting stacks (${initial.length})</summary>${initial.map(entry).join('')}</details>`);
+        log.querySelectorAll('[data-delete]').forEach(b => b.onclick = () => {
+          openConfirm('Delete entry?', 'This changes the chip totals and cash out.', 'Delete', () => {
+            if (!canEdit()) return;
+            const key = b.dataset.list;
+            g[key] = g[key].filter(x => x.id !== b.dataset.delete);
+            saveStore(); renderAll();
+          });
+        });
       }
 
       function updateTxValuePreview() {
@@ -1478,7 +1525,7 @@
         const sb = document.getElementById('food-split-checkboxes');
         if (!selectedSplitIds.size && g.players.length && !sb.dataset.userCleared) g.players.forEach((p) => selectedSplitIds.add(p.id));
         sb.innerHTML = g.players.length
-          ? g.players.map((p) => `<button type="button" class="chip-toggle ${selectedSplitIds.has(p.id) ? 'on' : ''}" data-split-pid="${esc(p.id)}">${selectedSplitIds.has(p.id) ? '✓ ' : ''}${esc(p.name)}</button>`).join('')
+          ? g.players.map((p) => `<button type="button" class="chip-toggle ${selectedSplitIds.has(p.id) ? 'on' : ''}" data-split-pid="${esc(p.id)}">${selectedSplitIds.has(p.id) ? '✓ ' : ''}${person(p.id)}</button>`).join('')
           : '<span class="text-xs muted">Add players first.</span>';
         sb.querySelectorAll('[data-split-pid]').forEach((b) => b.addEventListener('click', () => {
           const id = b.dataset.splitPid;
@@ -1530,46 +1577,41 @@
         const cl = document.getElementById('cashout-list');
         if (!g.players.length) cl.innerHTML = '<div class="empty">Add players to enter end-of-night chip counts.</div>';
         else {
-          cl.innerHTML = ledger.list.map((p) => `
-            <div class="subcard between">
-              <div class="min-w-0" style="flex:1;">
-                <div class="text-sm fw-600 truncate">${esc(p.name)}</div>
-                <div class="text-xs muted tabular">Bank: ${formatChips(p.buyinChips)} (${formatMoney(p.buyinCents)})${p.loanNetChips ? ` · Loan net: ${p.loanNetChips > 0 ? '+' : ''}${formatChips(p.loanNetChips)}` : ''}</div>
-              </div>
-              <div class="row">
-                <div class="input-wrap" style="width:142px;">
-                  <input type="number" min="0" step="1" inputmode="numeric" class="input tabular pr-suffix" style="padding:7px 62px 7px 10px;background:var(--surface);"
-                    data-end-chips="${esc(p.id)}" value="${p.hasEndCount ? p.endChips : ''}" placeholder="Chips" ${editable ? '' : 'disabled'} />
-                  <span class="input-suffix tabular" data-end-val="${esc(p.id)}">${p.hasEndCount ? formatMoney(p.endCents) : '—'}</span>
-                </div>
-                ${editable ? `<button type="button" class="btn btn-sm" data-bust-btn="${esc(p.id)}">0</button>` : ''}
-                <div class="tabular text-xs fw-700 ${!p.hasEndCount ? 'muted' : p.pokerNetCents > 0 ? 'c-success' : p.pokerNetCents < 0 ? 'c-error' : 'muted'}" style="width:72px;text-align:right;" data-end-pl="${esc(p.id)}">
-                  ${p.hasEndCount ? formatSignedMoney(p.pokerNetCents) : 'Pending'}
-                </div>
-              </div>
+          cl.innerHTML = '<div class="count-line text-xs muted"><span>Player</span><span>Chips left</span><span>Net</span></div>' +
+            ledger.list.map(p => `
+            <div class="count-line">
+              <div>${person(p.id)}<span class="winner" aria-label="Top poker result" role="img" hidden>👑</span></div>
+              <input type="number" min="0" step="1" inputmode="numeric" class="input tabular"
+                aria-label="${esc(p.name)} chips left" data-end-chips="${esc(p.id)}" value="${p.hasEndCount ? p.endChips : ''}" placeholder="—" ${editable ? '' : 'disabled'} />
+              <span data-end-pl></span>
             </div>`).join('');
 
           cl.querySelectorAll('[data-end-chips]').forEach((inp) => inp.addEventListener('input', () => {
             const pid = inp.dataset.endChips, v = inp.value.trim();
             if (v === '') delete g.finalChips[pid]; else g.finalChips[pid] = Math.max(0, Math.round(Number(v) || 0));
             saveStore();
-            const nl = computeGameLedger(g), ps = nl.stats[pid];
+            const nl = computeGameLedger(g);
             renderHeaderAndKPIs(nl);
-            const vs = cl.querySelector(`[data-end-val="${pid}"]`), pls = cl.querySelector(`[data-end-pl="${pid}"]`);
-            if (vs) vs.textContent = ps.hasEndCount ? formatMoney(ps.endCents) : '—';
-            if (pls) {
-              pls.textContent = ps.hasEndCount ? formatSignedMoney(ps.pokerNetCents) : 'Pending';
-              pls.className = 'tabular text-xs fw-700 ' + (!ps.hasEndCount ? 'muted' : ps.pokerNetCents > 0 ? 'c-success' : ps.pokerNetCents < 0 ? 'c-error' : 'muted');
-            }
             renderSettleDetails(nl);
           }));
-          cl.querySelectorAll('[data-bust-btn]').forEach((b) => b.addEventListener('click', () => { g.finalChips[b.dataset.bustBtn] = 0; saveStore(); renderAll(); }));
         }
         renderSettleDetails(ledger);
       }
 
       function renderSettleDetails(ledger) {
         const g = store.current, editable = canEdit();
+        document.getElementById('settle-mode-combined').parentElement.classList.toggle('hidden', !g.expenses.length && g.settleMode === 'combined');
+        const ready = ledger.allCounted && (g.distributeDiff || (!ledger.chipDiff && !ledger.rawSumCents));
+        const best = Math.max(0, ...ledger.list.map(p => p.pokerPlusLoanAdjustedCents));
+        // The last count can change everyone's share of a discrepancy.
+        document.querySelectorAll('[data-end-pl]').forEach((out, i) => {
+          const p = ledger.list[i], value = p.finalNetCents;
+          out.textContent = p.hasEndCount ? formatSignedMoney(value) : '—';
+          out.className = 'tabular fw-600 ' + (!p.hasEndCount || !value ? 'muted' : value > 0 ? 'c-success' : 'c-error');
+          out.parentElement.querySelector('.winner').hidden = !(ready && best > 0 && p.pokerPlusLoanAdjustedCents === best);
+        });
+        document.getElementById('transfers-container').parentElement.classList.toggle('hidden', !ready);
+        document.getElementById('chart-card').parentElement.classList.toggle('hidden', !ready);
         const bn = document.getElementById('reconciliation-banner');
         if (!g.players.length) { bn.className = 'banner banner-info'; bn.textContent = 'Add players and buy-ins to see reconciliation.'; }
         else if (!ledger.allCounted) { bn.className = 'banner banner-info between'; bn.innerHTML = `<span>Counted <strong>${ledger.countedPlayers}/${g.players.length}</strong> · Issued <strong>${formatChips(ledger.totalBuyinChips)}</strong> · Counted <strong>${formatChips(ledger.totalCountedChips)}</strong></span><span class="c-primary fw-600">Enter remaining counts</span>`; }
@@ -1637,7 +1679,7 @@
             return `<label class="transfer-row ${paid ? 'paid' : ''}">
               <div class="row min-w-0">
                 <input type="checkbox" data-paid-key="${esc(t.key)}" ${paid ? 'checked' : ''} ${editable ? '' : 'disabled'} style="width:16px;height:16px;accent-color:var(--success);" />
-                <div class="t-label text-sm truncate"><strong>${esc(t.fromName)}</strong> <span class="muted">pays</span> <strong>${esc(t.toName)}</strong></div>
+                <div class="t-label">${person(t.fromId)} <span class="muted">pays</span> ${person(t.toId)}</div>
               </div>
               <div class="row"><strong class="tabular ${paid ? 'c-success' : ''}">${formatMoney(t.amountCents)}</strong>${paid ? '<span class="text-xs c-success fw-600">Paid</span>' : ''}</div>
             </label>`;
@@ -1735,6 +1777,7 @@
       }
 
       function renderAll() {
+        assignChips(store.current.players);
         applyAccessVisibility();
         const ledger = computeGameLedger(store.current);
         renderHeaderAndKPIs(ledger);
@@ -1746,16 +1789,15 @@
       }
 
       // Player actions
-      function rememberRegular(name, email) {
+      function rememberRegular(name, email, avatar) {
         if (store.current && store.current.isExample) return;
         const clean = name.trim();
         if (!clean) return;
         const idx = store.regulars.findIndex((r) => (typeof r === 'string' ? r : r.name).toLowerCase() === clean.toLowerCase());
         if (idx >= 0) {
-          const prev = store.regulars[idx];
-          store.regulars[idx] = { name: clean, email: email || (typeof prev === 'object' ? prev.email : '') || '' };
+          store.regulars[idx] = { name: clean, avatar, email: email || '' };
         } else {
-          store.regulars.push({ name: clean, email: email || '' });
+          store.regulars.push({ name: clean, avatar, email: email || '' });
           if (store.regulars.length > 25) store.regulars = store.regulars.slice(-25);
         }
       }
@@ -1768,7 +1810,8 @@
         const p = { id: uid('p'), name: clean, email: (email || '').trim() };
         store.current.players.push(p);
         selectedSplitIds.add(p.id);
-        rememberRegular(clean, p.email);
+        assignChips(store.current.players);
+        rememberRegular(clean, p.email, p.avatar);
         saveStore();
         renderAll();
         showToast(`Added ${clean}`);
@@ -1789,19 +1832,24 @@
         });
       }
 
-      function quickBuyin(playerId) {
-        if (!canEdit()) return;
-        const chips = Math.max(1, Math.round(Number(store.current.settings.chipsPerSet) || 1000));
-        store.current.buyins.push({ id: uid('b'), playerId, chips, note: '', ts: Date.now() });
-        saveStore(); renderAll();
-        showToast(`+${formatChips(chips)} chips for ${playerName(store.current, playerId)}`);
-      }
-
       function openPlayerEmailModal(pid) {
         const p = store.current.players.find((x) => x.id === pid);
         if (!p) return;
         editingPlayerId = pid;
-        document.getElementById('pe-modal-title').textContent = `Email for ${p.name}`;
+        document.getElementById('pe-modal-title').textContent = p.name;
+        const picker = document.getElementById('avatar-picker');
+        const used = new Set(store.current.players.filter(x => x.id !== pid).map(x => x.avatar));
+        store.regulars.forEach(r => {
+          if (validChip(r.avatar) && r.name.toLowerCase() !== p.name.toLowerCase()) used.add(r.avatar);
+        });
+        picker.innerHTML = Array.from({length: chipCount}, (_, n) =>
+          `<button data-avatar="${n}" aria-label="Chip ${n + 1}" aria-pressed="${n === p.avatar}" ${used.has(n) ? 'disabled' : ''}>${chipIcon(n)}</button>`
+        ).join('');
+        picker.onclick = e => {
+          const choice = e.target.closest('button');
+          if (!choice || choice.disabled) return;
+          picker.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === choice));
+        };
         document.getElementById('pe-email-input').value = p.email || '';
         document.getElementById('player-email-modal').classList.remove('hidden');
       }
@@ -1988,6 +2036,7 @@
           paidTransfers: {}, emailLogs: [], settleMode: 'combined', distributeDiff: false,
         };
         selectedSplitIds = new Set(store.current.players.map((p) => p.id));
+        activeTab = 'table'; showMenu(false);
         saveStore(); renderAll();
         showToast('Loaded example night — check Cash Out & Settle!');
       }
@@ -1999,19 +2048,37 @@
       }
 
       // Wire events
-      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderTabs(); if (activeTab === 'settle') renderSettleTab(computeGameLedger(store.current)); }));
-      document.getElementById('game-title-input').addEventListener('input', (e) => { store.current.title = e.target.value; saveStore(); });
+      const menu = document.getElementById('menu-btn');
+      function showMenu(open) {
+        menu.setAttribute('aria-expanded', open);
+        document.getElementById('night-options').classList.toggle('hidden', !open);
+      }
+      menu.onclick = () => showMenu(menu.getAttribute('aria-expanded') !== 'true');
+      document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+        activeTab = b.dataset.tab;
+        showMenu(false);
+        renderTabs();
+        if (activeTab === 'settle') renderSettleTab(computeGameLedger(store.current));
+        window.scrollTo(0, 0);
+      });
+      document.getElementById('cash-out').onclick = () => document.querySelector('[data-tab="settle"]').click();
+      document.getElementById('game-title-input').oninput = e => {
+        store.current.title = e.target.value;
+        document.getElementById('night-name').textContent = e.target.value || 'Poker night';
+        saveStore();
+      };
       document.getElementById('game-date-input').addEventListener('change', (e) => { store.current.date = e.target.value || todayISO(); saveStore(); });
       document.getElementById('demo-btn').addEventListener('click', loadExampleGame);
-      document.getElementById('empty-demo-btn').addEventListener('click', loadExampleGame);
       document.getElementById('save-history-btn').addEventListener('click', saveNightToDb);
       document.getElementById('new-game-btn').addEventListener('click', () => {
         if (!canEdit()) return;
         const example = isExampleGame(store.current);
         const doNew = (keepPlayers) => {
-          const keep = keepPlayers ? store.current.players.map((p) => ({ name: p.name, email: p.email })) : [];
+          const keep = keepPlayers ? store.current.players.map((p) => ({ name: p.name, email: p.email, avatar: p.avatar })) : [];
           const s = Object.assign({}, store.current.settings);
           store.current = createEmptyGame(keep);
+          activeTab = 'table';
+          showMenu(false);
           store.current.settings = s;
           selectedSplitIds = new Set(store.current.players.map((p) => p.id));
           document.getElementById('food-split-checkboxes').dataset.userCleared = '';
@@ -2035,28 +2102,36 @@
 
       document.getElementById('add-player-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const nm = document.getElementById('new-player-name'), em = document.getElementById('new-player-email');
-        addPlayer(nm.value, em.value); nm.value = ''; em.value = ''; nm.focus();
+        const nm = document.getElementById('new-player-name');
+        const regular = store.regulars.find(r => r.name?.toLowerCase() === nm.value.trim().toLowerCase());
+        addPlayer(nm.value, regular?.email || '');
+        nm.value = ''; nm.focus();
       });
-      document.getElementById('mode-buyin-btn').addEventListener('click', () => { txMode = 'buyin'; renderTableTab(computeGameLedger(store.current)); });
-      document.getElementById('mode-loan-btn').addEventListener('click', () => { txMode = 'loan'; renderTableTab(computeGameLedger(store.current)); });
+      document.getElementById('deal-btn').onclick = () => {
+        const g = store.current;
+        if (!canEdit() || !g.players.length || g.buyins.length || g.loans.length) return;
+        const ts = Date.now();
+        g.buyins = g.players.map(p => ({id: uid('b'), playerId: p.id, chips: g.settings.chipsPerSet, ts, note: 'Starting stack', opening: true}));
+        roster.open = false;
+        saveStore(); renderAll();
+        window.scrollTo(0, 0);
+      };
+      fromSelect.onchange = toSelect.onchange = showParties;
       document.getElementById('tx-chips-input').addEventListener('input', updateTxValuePreview);
       document.getElementById('chip-tx-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const g = store.current, err = document.getElementById('tx-error'); err.classList.add('hidden');
-        if (!g.players.length) { err.textContent = 'Add a player first.'; err.classList.remove('hidden'); return; }
-        const fromId = document.getElementById('tx-from-select').value, toId = document.getElementById('tx-to-select').value;
-        const chips = Math.round(Number(document.getElementById('tx-chips-input').value) || 0), note = document.getElementById('tx-note-input').value.trim();
-        if (chips <= 0) { err.textContent = 'Enter chips greater than 0.'; err.classList.remove('hidden'); return; }
-        if (txMode === 'buyin') g.buyins.push({ id: uid('b'), playerId: fromId, chips, note, ts: Date.now() });
-        else {
-          if (g.players.length < 2 || fromId === toId) { err.textContent = 'Choose two different players.'; err.classList.remove('hidden'); return; }
-          g.loans.push({ id: uid('l'), fromId, toId, chips, note, ts: Date.now() });
-        }
-        document.getElementById('tx-note-input').value = '';
+        if (!canEdit()) return;
+        const g = store.current, fromId = fromSelect.value, toId = toSelect.value;
+        const chips = Number(chipInput.value), note = document.getElementById('tx-note-input').value.trim();
+        if (!fromId || !toId || fromId === toId || !Number.isSafeInteger(chips) || chips <= 0) return;
+        if (fromId === 'board') g.buyins.push({ id: uid('b'), playerId: toId, chips, note, ts: Date.now() });
+        else g.loans.push({ id: uid('l'), fromId, toId, chips, note, ts: Date.now() });
+        e.target.reset();
+        roster.open = false;
+        document.getElementById('log-filter').value = 'all';
         saveStore(); renderAll();
       });
-      document.querySelectorAll('.log-filter-btn').forEach((b) => b.addEventListener('click', () => { logFilter = b.dataset.logFilter; renderTableTab(computeGameLedger(store.current)); }));
+      document.getElementById('log-filter').onchange = () => renderTableTab(computeGameLedger(store.current));
 
       document.getElementById('food-amount-input').addEventListener('input', updateFoodPreview);
       document.getElementById('food-split-all').addEventListener('click', () => { selectedSplitIds = new Set(store.current.players.map((p) => p.id)); document.getElementById('food-split-checkboxes').dataset.userCleared = ''; renderFoodTab(computeGameLedger(store.current)); });
@@ -2155,7 +2230,12 @@
         const p = store.current.players.find((x) => x.id === editingPlayerId);
         const em = document.getElementById('pe-email-input').value.trim();
         if (em && !isValidEmail(em)) return showToast('Enter a valid email address');
-        if (p) { p.email = em; rememberRegular(p.name, em); saveStore(); renderAll(); showToast(`Updated email for ${p.name}`); }
+        if (p && canEdit()) {
+          p.email = em;
+          p.avatar = Number(document.querySelector('#avatar-picker [aria-pressed="true"]').dataset.avatar);
+          rememberRegular(p.name, em, p.avatar);
+          saveStore(); renderAll(); showToast(`Updated ${p.name}`);
+        }
         document.getElementById('player-email-modal').classList.add('hidden');
       });
 
